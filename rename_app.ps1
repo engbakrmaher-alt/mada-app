@@ -4,7 +4,7 @@ $ErrorActionPreference = 'Stop'
 $utf8 = New-Object System.Text.UTF8Encoding($false)
 $name = '&#1605;&#1583;&#1609;'   # = مدى
 
-$m = 'android\app\src\main\AndroidManifest.xml'
+$m = 'android/app/src/main/AndroidManifest.xml'
 if (Test-Path $m) {
   $t = [IO.File]::ReadAllText($m)
   $t = [regex]::Replace($t, 'android:label="[^"]*"', ('android:label="' + $name + '"'))
@@ -12,7 +12,7 @@ if (Test-Path $m) {
   Write-Host 'Android: OK'
 }
 
-$p = 'ios\Runner\Info.plist'
+$p = 'ios/Runner/Info.plist'
 if (Test-Path $p) {
   $t = [IO.File]::ReadAllText($p)
   $t = [regex]::Replace($t, '(<key>CFBundleDisplayName</key>\s*<string>)[^<]*(</string>)', ('${1}' + $name + '${2}'))
@@ -21,14 +21,14 @@ if (Test-Path $p) {
   Write-Host 'iOS: OK'
 }
 
-$w = 'web\index.html'
+$w = 'web/index.html'
 if (Test-Path $w) {
   $t = [IO.File]::ReadAllText($w)
   $t = [regex]::Replace($t, '<title>[^<]*</title>', '<title>Mada</title>')
   $t = [regex]::Replace($t, 'content="lisan"', 'content="Mada"')
   [IO.File]::WriteAllText((Resolve-Path $w), $t, $utf8)
 }
-$j = 'web\manifest.json'
+$j = 'web/manifest.json'
 if (Test-Path $j) {
   $t = [IO.File]::ReadAllText($j)
   $t = [regex]::Replace($t, '"(name|short_name)":\s*"[^"]*"', '"$1": "Mada"')
@@ -36,7 +36,7 @@ if (Test-Path $j) {
   Write-Host 'Web: OK'
 }
 
-$c = 'windows\runner\main.cpp'
+$c = 'windows/runner/main.cpp'
 if (Test-Path $c) {
   $t = [IO.File]::ReadAllText($c)
   $t = $t.Replace('L"lisan"', 'L"Mada"')

@@ -14,10 +14,10 @@ flutter create --project-name lisan --org com.lisan --platforms=android,ios,wind
 # الأفلام لم تعد داخل التطبيق: تُنقل إلى فولدر films (يُرفع على GitHub ويُشغَّل من هناك)
 $films = Join-Path $PSScriptRoot "films"
 New-Item -ItemType Directory -Force -Path $films | Out-Null
-Get-ChildItem (Join-Path $PSScriptRoot "assets\videos") -Filter "film*.mp4" -ErrorAction SilentlyContinue | Move-Item -Destination $films -Force
+Get-ChildItem (Join-Path $PSScriptRoot "assets/videos") -Filter "film*.mp4" -ErrorAction SilentlyContinue | Move-Item -Destination $films -Force
 # على هذا الكمبيوتر: نسخة محلية من الأفلام تعمل فورًا بلا إنترنت
-$local = Join-Path $env:APPDATA "com.lisan\lisan\films"
 if ($env:APPDATA -and (Test-Path $films)) {
+  $local = Join-Path $env:APPDATA "com.lisan\lisan\films"
   New-Item -ItemType Directory -Force -Path $local | Out-Null
   Get-ChildItem $films -Filter "film*.mp4" | ForEach-Object {
     $dst = Join-Path $local $_.Name
@@ -29,7 +29,7 @@ Write-Host "2/3 Downloading packages..." -ForegroundColor Cyan
 flutter pub get
 
 Write-Host "3/3 Adding microphone + speech permissions for Android..." -ForegroundColor Cyan
-$m = Join-Path $PSScriptRoot "android\app\src\main\AndroidManifest.xml"
+$m = Join-Path $PSScriptRoot "android/app/src/main/AndroidManifest.xml"
 if (Test-Path $m) {
   $x = [IO.File]::ReadAllText($m)
   if ($x -notmatch "RECORD_AUDIO") {
@@ -46,7 +46,7 @@ if (Test-Path $m) {
   }
 }
 
-$p = Join-Path $PSScriptRoot "ios\Runner\Info.plist"
+$p = Join-Path $PSScriptRoot "ios/Runner/Info.plist"
 if (Test-Path $p) {
   $x = [IO.File]::ReadAllText($p)
   if ($x -notmatch "NSMicrophoneUsageDescription") {
@@ -58,7 +58,7 @@ if (Test-Path $p) {
 
 
 Write-Host "Extra: enabling daily reminders (notifications) for Android..." -ForegroundColor Cyan
-$m = Join-Path $PSScriptRoot "android\app\src\main\AndroidManifest.xml"
+$m = Join-Path $PSScriptRoot "android/app/src/main/AndroidManifest.xml"
 if (Test-Path $m) {
   $x = [IO.File]::ReadAllText($m)
   if ($x -notmatch "POST_NOTIFICATIONS") {
@@ -73,7 +73,7 @@ if (Test-Path $m) {
   }
   [IO.File]::WriteAllText($m, $x)
 }
-foreach ($g in @("android\app\build.gradle.kts", "android\app\build.gradle")) {
+foreach ($g in @("android/app/build.gradle.kts", "android/app/build.gradle")) {
   $gp = Join-Path $PSScriptRoot $g
   if (-not (Test-Path $gp)) { continue }
   $x = [IO.File]::ReadAllText($gp)
@@ -94,7 +94,7 @@ foreach ($g in @("android\app\build.gradle.kts", "android\app\build.gradle")) {
 }
 
 Write-Host "Extra: in-app updates + a fixed signing key (so updates install over the old app)..." -ForegroundColor Cyan
-$m = Join-Path $PSScriptRoot "android\app\src\main\AndroidManifest.xml"
+$m = Join-Path $PSScriptRoot "android/app/src/main/AndroidManifest.xml"
 if (Test-Path $m) {
   $x = [IO.File]::ReadAllText($m)
   if ($x -notmatch "REQUEST_INSTALL_PACKAGES") {
@@ -103,11 +103,11 @@ if (Test-Path $m) {
     [IO.File]::WriteAllText($m, $x)
   }
 }
-$kp = Join-Path $PSScriptRoot "keys\key.properties"
+$kp = Join-Path $PSScriptRoot "keys/key.properties"
 if (Test-Path $kp) {
   $props = @{}
   foreach ($line in [IO.File]::ReadAllLines($kp)) { if ($line -match "^\s*([^=]+)=(.*)$") { $props[$matches[1].Trim()] = $matches[2].Trim() } }
-  foreach ($g in @("android\app\build.gradle.kts", "android\app\build.gradle")) {
+  foreach ($g in @("android/app/build.gradle.kts", "android/app/build.gradle")) {
     $gp = Join-Path $PSScriptRoot $g
     if (-not (Test-Path $gp)) { continue }
     $x = [IO.File]::ReadAllText($gp)
@@ -125,15 +125,15 @@ if (Test-Path $kp) {
 }
 
 Write-Host "Extra: 'word of the day' home-screen widget for Android..." -ForegroundColor Cyan
-$main = Join-Path $PSScriptRoot "android\app\src\main"
+$main = Join-Path $PSScriptRoot "android/app/src/main"
 if (Test-Path $main) {
-  $kt = Join-Path $main "kotlin\com\lisan\lisan"
+  $kt = Join-Path $main "kotlin/com/lisan/lisan"
   New-Item -ItemType Directory -Force -Path $kt | Out-Null
-  Copy-Item (Join-Path $PSScriptRoot "native\android\kotlin\WordWidgetProvider.kt") $kt -Force
+  Copy-Item (Join-Path $PSScriptRoot "native/android/kotlin/WordWidgetProvider.kt") $kt -Force
   foreach ($d in @("layout", "xml", "drawable")) {
-    $dst = Join-Path $main "res\$d"
+    $dst = Join-Path $main "res/$d"
     New-Item -ItemType Directory -Force -Path $dst | Out-Null
-    Copy-Item (Join-Path $PSScriptRoot "native\android\res\$d\*") $dst -Force
+    Copy-Item (Join-Path $PSScriptRoot "native/android/res/$d/*") $dst -Force
   }
   $m = Join-Path $main "AndroidManifest.xml"
   $x = [IO.File]::ReadAllText($m)
