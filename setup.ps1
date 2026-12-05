@@ -125,6 +125,9 @@ if (Test-Path $kp) {
 }
 
 Write-Host "Extra: 'word of the day' home-screen widget for Android..." -ForegroundColor Cyan
+# قواعد R8 حتى لا يُحذف ما يحتاجه أندرويد عند التشغيل
+$appDir = Join-Path $PSScriptRoot "android/app"
+if (Test-Path $appDir) { Copy-Item (Join-Path $PSScriptRoot "native/android/proguard-rules.pro") $appDir -Force }
 $main = Join-Path $PSScriptRoot "android/app/src/main"
 if (Test-Path $main) {
   $kt = Join-Path $main "kotlin/com/lisan/lisan"
