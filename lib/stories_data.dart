@@ -1,0 +1,177 @@
+// =====================================================================
+// 📚 قصص «مدى» الجاهزة. أضف قصة جديدة بنفس الشكل، وستظهر في المكتبة.
+// category: adventure | work | travel | food | mystery
+// =====================================================================
+
+const categoriesAr = {
+  'adventure': 'مغامرة',
+  'work': 'العمل',
+  'travel': 'السفر',
+  'food': 'الطعام',
+  'mystery': 'غموض',
+};
+
+const builtInStories = <Map<String, dynamic>>[
+  {
+    'id': 'lost_star_1',
+    'title': 'The Lost Star',
+    'title_ar': 'النجم التائه · الفصل الأول: سقوط في السوق القديم',
+    'category': 'adventure',
+    'level': 'A2',
+    'minutes': 6,
+    'paragraphs': [
+      'One night, Rahhal was walking home through the old market. Suddenly, a bright light fell from the sky and landed next to a lamp shop.',
+      'It was a tiny star, and it was crying. Its light was weak and blue. "I\'m lost," said the star. "Can you help me find my way home?"',
+      'Rahhal smiled and sat down next to it. "Don\'t worry," he said. "My grandfather always said that the stars guide travelers. Tonight, I will guide you." The star stopped crying and looked at him with hope.',
+    ],
+    'vocab': [
+      {'en': 'Suddenly', 'ar': 'فجأةً'},
+      {'en': 'landed', 'ar': 'هبط'},
+      {'en': 'lost', 'ar': 'تائه'},
+      {'en': 'find my way', 'ar': 'أجد طريقي'},
+      {'en': 'guide', 'ar': 'يُرشد'},
+    ],
+    'question': {
+      'q': 'Why was the star crying?',
+      'options': ['It was hungry.', 'It was lost and far from home.', 'It broke a lamp.'],
+      'answer': 1,
+    },
+    'write_ar': 'ماذا سيفعل رحّال لمساعدة النجم؟ اكتب ثلاث جمل.',
+    'write_starter': 'Rahhal took the star in his hands and',
+  },
+  {
+    'id': 'lost_star_2',
+    'title': 'The Lost Star',
+    'title_ar': 'النجم التائه · الفصل الثاني: المئذنة المضيئة',
+    'category': 'adventure',
+    'level': 'A2',
+    'minutes': 6,
+    'paragraphs': [
+      'The star told Rahhal its name: Sohail. "I need to go back to the sky before sunrise," Sohail said. "But first, I must find the highest place in the city."',
+      'Rahhal thought for a moment. "The old minaret!" he shouted. They ran through narrow streets, past sleeping cats and closed shops.',
+      'At the top of the minaret, the wind was cold and the city looked like a sea of lights. Sohail began to shine brighter and brighter. "Thank you, my friend," he said. "Whenever you feel lost, look up. I will be there."',
+    ],
+    'vocab': [
+      {'en': 'before sunrise', 'ar': 'قبل شروق الشمس'},
+      {'en': 'highest', 'ar': 'الأعلى'},
+      {'en': 'narrow', 'ar': 'ضيّق'},
+      {'en': 'shine', 'ar': 'يتألّق'},
+      {'en': 'Whenever', 'ar': 'كلّما'},
+    ],
+    'question': {
+      'q': 'Where did Rahhal take Sohail?',
+      'options': ['To the market.', 'To the old minaret.', 'To the river.'],
+      'answer': 1,
+    },
+    'write_ar': 'اكتب رسالة قصيرة من رحّال إلى سُهيل بعد عودته إلى السماء.',
+    'write_starter': 'Dear Sohail, since you left',
+  },
+  {
+    'id': 'factory_1',
+    'title': 'First Day at the Factory',
+    'title_ar': 'اليوم الأول في المصنع',
+    'category': 'work',
+    'level': 'B1',
+    'minutes': 5,
+    'paragraphs': [
+      'On his first day at the factory, Rahhal arrived fifteen minutes early. The production manager, Ms. Laila, gave him a safety helmet and a short tour of the line.',
+      '"Our target is five hundred units per shift," she explained. "Quality comes first, so if you notice a defect, stop the line and report it immediately."',
+      'At noon, a machine started making a strange noise. Rahhal remembered her words. He pressed the emergency button and called the supervisor. Later, Ms. Laila told him, "You saved us a full day of repairs. Well done."',
+    ],
+    'vocab': [
+      {'en': 'production manager', 'ar': 'مدير الإنتاج'},
+      {'en': 'target', 'ar': 'الهدف المطلوب'},
+      {'en': 'shift', 'ar': 'الوردية'},
+      {'en': 'defect', 'ar': 'عيب'},
+      {'en': 'report', 'ar': 'يُبلغ عن'},
+    ],
+    'question': {
+      'q': 'What did Rahhal do when he heard the noise?',
+      'options': ['He ignored it.', 'He went home early.', 'He stopped the line and called the supervisor.'],
+      'answer': 2,
+    },
+    'write_ar': 'اكتب بريدًا قصيرًا إلى مديرك تُبلغه فيه بعطل في إحدى الآلات.',
+    'write_starter': 'Dear Ms. Laila, I would like to inform you that',
+  },
+  {
+    'id': 'airport_1',
+    'title': 'The Airport Puzzle',
+    'title_ar': 'لغز المطار',
+    'category': 'travel',
+    'level': 'B1',
+    'minutes': 5,
+    'paragraphs': [
+      'Rahhal landed in Istanbul at midnight, but his suitcase did not. At the baggage desk, a tired officer asked him to describe it.',
+      '"It\'s a medium-sized blue suitcase with a yellow ribbon on the handle," Rahhal said. "Inside, there are my clothes, two books, and a gift for my aunt."',
+      'The officer typed quickly, then looked up and smiled. "Good news. Your bag missed the connection in Cairo. It will arrive on the next flight, and we will deliver it to your hotel tomorrow morning."',
+    ],
+    'vocab': [
+      {'en': 'suitcase', 'ar': 'حقيبة السفر'},
+      {'en': 'baggage desk', 'ar': 'مكتب الأمتعة'},
+      {'en': 'describe', 'ar': 'يصف'},
+      {'en': 'missed the connection', 'ar': 'فاتته الرحلة الموصلة'},
+      {'en': 'deliver', 'ar': 'يوصّل'},
+    ],
+    'question': {
+      'q': 'Where will they deliver the suitcase?',
+      'options': ['To his hotel.', 'To his aunt\'s house.', 'Back to Cairo.'],
+      'answer': 0,
+    },
+    'write_ar': 'صِف حقيبتك أو غرضًا فقدته من قبل، في ثلاث جمل.',
+    'write_starter': 'My bag is',
+  },
+  {
+    'id': 'recipe_1',
+    'title': 'Grandma\'s Secret Recipe',
+    'title_ar': 'وصفة الجدة السرية',
+    'category': 'food',
+    'level': 'A2',
+    'minutes': 4,
+    'paragraphs': [
+      'Every Friday, Rahhal\'s grandmother cooks molokhia, and the whole family comes to her house. This week, she said, "It\'s time you learned my secret."',
+      'First, she boiled the chicken with onion and cardamom. Then she chopped the green leaves very finely. "Never cover the pot," she whispered, "or the color will change."',
+      'Finally, she fried garlic and coriander until they turned golden and added them with a loud sizzle. "That sound is the secret," she laughed. "It means the food is happy."',
+    ],
+    'vocab': [
+      {'en': 'boiled', 'ar': 'سلقت'},
+      {'en': 'chopped', 'ar': 'فرمت'},
+      {'en': 'finely', 'ar': 'ناعمًا'},
+      {'en': 'cover', 'ar': 'يُغطّي'},
+      {'en': 'fried', 'ar': 'قلت'},
+    ],
+    'question': {
+      'q': 'What should you never do?',
+      'options': ['Add garlic.', 'Cover the pot.', 'Use chicken.'],
+      'answer': 1,
+    },
+    'write_ar': 'اكتب خطوات وصفة تحبها، مستخدمًا: First، وThen، وFinally.',
+    'write_starter': 'First, I',
+  },
+  {
+    'id': 'email_1',
+    'title': 'The Midnight Email',
+    'title_ar': 'رسالة منتصف الليل',
+    'category': 'mystery',
+    'level': 'B2',
+    'minutes': 5,
+    'paragraphs': [
+      'At exactly midnight, Rahhal\'s laptop lit up with a new email. The sender looked like his own company, but the subject line was strange: "Open before 9 a.m. or lose everything."',
+      'Something felt wrong. The address contained a tiny spelling mistake, and the message urged him to click a link and confirm his password. Rahhal hesitated, then decided to call the IT department instead.',
+      'The next morning, the IT manager thanked him in front of the whole team. "It was a phishing attack," she explained. "Three people clicked the link. Rahhal reported it. Always verify before you trust."',
+    ],
+    'vocab': [
+      {'en': 'subject line', 'ar': 'عنوان الرسالة'},
+      {'en': 'urged', 'ar': 'حثّ'},
+      {'en': 'hesitated', 'ar': 'تردّد'},
+      {'en': 'phishing attack', 'ar': 'هجوم تصيّد احتيالي'},
+      {'en': 'verify', 'ar': 'يتحقّق'},
+    ],
+    'question': {
+      'q': 'Why didn\'t Rahhal click the link?',
+      'options': ['He was asleep.', 'The email looked suspicious.', 'The link was broken.'],
+      'answer': 1,
+    },
+    'write_ar': 'اكتب رسالة لزملائك تحذّرهم فيها من رسائل الاحتيال.',
+    'write_starter': 'Dear team, please be careful',
+  },
+];

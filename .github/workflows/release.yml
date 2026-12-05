@@ -1,0 +1,91 @@
+# يبني نسخة ويندوز وأندرويد وينشرها إصدارًا على GitHub عند رفع وسم مثل v0.15.0
+# بعدها يظهر التحديث فورًا لكل من يستخدم التطبيق (زر «تحقّق من التحديثات»).
+name: release
+
+on:
+  push:
+    tags: ['v*']
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+      - name: Setup platforms
+        shell: pwsh
+        run: |
+          ./setup.ps1
+          ./rename_app.ps1
+          dart run flutter_launcher_icons
+      - run: flutter build windows --release
+      - name: Zip
+        shell: pwsh
+        run: Compress-Archive -Path build\windows\x64\runner\Release\* -DestinationPath mada-windows.zip
+      - uses: actions/upload-artifact@v4
+        with:
+          name: windows
+          path: mada-windows.zip
+
+  android:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - name: Signing key (from GitHub Secrets)
+        shell: bash
+        env:
+          KS: ${{ secrets.ANDROID_KEYSTORE_B64 }}
+          KP: ${{ secrets.ANDROID_KEY_PROPERTIES }}
+        run: |
+          if [ -z "$KS" ]; then echo "::error::Add ANDROID_KEYSTORE_B64 and ANDROID_KEY_PROPERTIES secrets first"; exit 1; fi
+          mkdir -p keys
+          echo "$KS" | base64 -d > keys/mada.jks
+          printf '%s\n' "$KP" > keys/key.properties
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+      - name: Setup platforms
+        shell: pwsh
+        run: |
+          ./setup.ps1
+          ./rename_app.ps1
+          dart run flutter_launcher_icons
+      - run: flutter test
+      - run: flutter build apk --release
+      - run: cp build/app/outputs/flutter-apk/app-release.apk mada-android.apk
+      # ملف Google Play (يُرفع يدويًا من Play Console)
+      - run: flutter build appbundle --release
+      - run: cp build/app/outputs/bundle/release/app-release.aab mada-android.aab
+      - uses: actions/upload-artifact@v4
+        with:
+          name: android
+          path: |
+            mada-android.apk
+            mada-android.aab
+
+  publish:
+    needs: [windows, android]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          merge-multiple: true
+      - uses: softprops/action-gh-release@v2
+        with:
+          files: |
+            mada-windows.zip
+            mada-android.apk
+            mada-android.aab
+          generate_release_notes: true

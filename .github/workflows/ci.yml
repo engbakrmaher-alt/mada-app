@@ -1,0 +1,20 @@
+# فحص تلقائي مع كل رفع: يحلّل الكود ويشغّل الاختبارات، فتُكتشف الأخطاء قبل أن تصل إليك
+name: ci
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+      - run: flutter pub get
+      - run: flutter analyze --no-fatal-infos --no-fatal-warnings
+      - run: flutter test

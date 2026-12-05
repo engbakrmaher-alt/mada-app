@@ -1,0 +1,62 @@
+import 'package:flutter/material.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+
+import 'theme.dart';
+import 'updater.dart';
+import 'widgets.dart';
+
+// =====================================================================
+// 🎁 «الجديد في مدى»: بعد كل تحديث تظهر نافذة قصيرة بما أُضيف.
+// أضف ملاحظات كل إصدار جديد في أعلى القائمة.
+// =====================================================================
+const releaseNotes = <String, List<String>>{
+  '0.16.0': [
+    'اختبار مستوى تكيّفي: نصف الوقت ودقة أعلى',
+    'مراجعة صوتية بلا يدين: سُهيل ينطق الكلمة وأنت تقول معناها',
+    'وقفات أسئلة سريعة داخل الأفلام',
+    'تقرير أسبوعي بنقاط ضعفك وخطة للأسبوع القادم',
+    'تحديات بين الأصدقاء ودوري أسبوعي حسب المستوى',
+    'الأفلام تُشغَّل من الإنترنت ويمكن تنزيلها للمشاهدة بلا اتصال، فصغر حجم التطبيق',
+    'بحث عام في التطبيق كله (Ctrl + F)',
+    'كلمة اليوم في الصفحة الرئيسية، وويدجت على شاشة الهاتف',
+  ],
+};
+
+class WhatsNew {
+  static const _k = 'mada_seen_version';
+
+  static Future<void> showIfUpdated(BuildContext context) async {
+    final p = await SharedPreferences.getInstance();
+    final seen = p.getString(_k);
+    await p.setString(_k, appVersion);
+    if (seen == null || seen == appVersion) return; // أول تثبيت أو نفس الإصدار
+    final notes = releaseNotes[appVersion];
+    if (notes == null || !context.mounted) return;
+    await show(context, notes);
+  }
+
+  static Future<void> show(BuildContext context, List<String> notes) => showDialog(
+        context: context,
+        builder: (c) => AlertDialog(
+          icon: const Icon(Icons.celebration_rounded, color: MC.coral, size: 40),
+          title: Tx('الجديد في مدى $appVersion'),
+          content: SizedBox(
+            width: 420,
+            child: SingleChildScrollView(
+              child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
+                for (final n in notes)
+                  Padding(
+                    padding: const EdgeInsets.symmetric(vertical: 5),
+                    child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                      const Padding(padding: EdgeInsets.only(top: 3), child: Icon(Icons.auto_awesome_rounded, size: 16, color: MC.violet)),
+                      const SizedBox(width: 8),
+                      Expanded(child: Tx(n, style: const TextStyle(height: 1.5))),
+                    ]),
+                  ),
+              ]),
+            ),
+          ),
+          actions: [FilledButton(onPressed: () => Navigator.pop(c), child: const Tx('رائع!'))],
+        ),
+      );
+}

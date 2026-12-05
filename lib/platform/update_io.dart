@@ -1,0 +1,60 @@
+import 'dart:io';
+
+import 'package:http/http.dart' as http;
+import 'package:open_filex/open_filex.dart';
+import 'package:path_provider/path_provider.dart';
+
+/// اسم المنصة لاختيار الملف المناسب من الإصدار
+String get updatePlatform => Platform.isWindows
+    ? 'windows'
+    : Platform.isAndroid
+        ? 'android'
+        : 'other';
+
+Future<File> _download(String url, String name, void Function(double) onProgress) async {
+  final dir = await getTemporaryDirectory();
+  final f = File('${dir.path}${Platform.pathSeparator}$name');
+  final req = http.Request('GET', Uri.parse(url))..headers['Accept'] = 'application/octet-stream';
+  final res = await http.Client().send(req);
+  if (res.statusCode != 200) throw 'HTTP ${res.statusCode}';
+  final total = res.contentLength ?? 0;
+  var got = 0;
+  final sink = f.openWrite();
+  await for (final chunk in res.stream) {
+    sink.add(chunk);
+    got += chunk.length;
+    if (total > 0) onProgress(got / total);
+  }
+  await sink.close();
+  return f;
+}
+
+/// ينزّل التحديث ويثبّته. يعيد null عند النجاح، أو 'open' لفتح الرابط في المتصفح، أو رسالة خطأ.
+Future<String?> installUpdate(String url, void Function(double) onProgress) async {
+  try {
+    if (Platform.isWindows) {
+      final zip = await _download(url, 'mada_update.zip', onProgress);
+      final appDir = File(Platform.resolvedExecutable).parent.path;
+      final exe = Platform.resolvedExecutable;
+      final bat = File('${zip.parent.path}\\mada_update.bat');
+      // ينتظر إغلاق التطبيق، ثم يفكّ الملفات الجديدة فوق القديمة، ثم يعيد تشغيله
+      await bat.writeAsString('@echo off\r\n'
+          ':wait\r\n'
+          'tasklist /FI "PID eq $pid" 2>nul | find "$pid" >nul && (timeout /t 1 /nobreak >nul & goto wait)\r\n'
+          'powershell -NoProfile -ExecutionPolicy Bypass -Command "Expand-Archive -Force -LiteralPath \'${zip.path}\' -DestinationPath \'$appDir\'"\r\n'
+          'start "" "$exe"\r\n'
+          'del "%~f0"\r\n');
+      await Process.start('cmd', ['/c', bat.path], mode: ProcessStartMode.detached, runInShell: false);
+      exit(0);
+    }
+    if (Platform.isAndroid) {
+      final apk = await _download(url, 'mada_update.apk', onProgress);
+      final r = await OpenFilex.open(apk.path, type: 'application/vnd.android.package-archive');
+      if (r.type != ResultType.done) return 'open';
+      return null;
+    }
+    return 'open';
+  } catch (e) {
+    return '$e';
+  }
+}

@@ -1,0 +1,23 @@
+.dart_tool/
+.packages
+build/
+.flutter-plugins
+.flutter-plugins-dependencies
+*.iml
+.idea/
+.vscode/
+android/.gradle/
+android/local.properties
+ios/Pods/
+windows/flutter/ephemeral/
+# فولدرات المنصات تُنشأ بـ setup.ps1 (محليًا وعلى GitHub)
+/android/
+/ios/
+/windows/
+/web/
+/linux/
+/macos/
+*.zip
+
+# مفتاح التوقيع لا يُرفع أبدًا (يُحفظ في GitHub Secrets)
+/keys/
