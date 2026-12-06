@@ -1,5 +1,8 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lisan/diff.dart';
+import 'package:lisan/extras.dart';
+import 'package:lisan/screens/audio_labs.dart';
+import 'package:lisan/screens/teacher_tools.dart' show classSkillAverages;
 import 'package:lisan/motivation.dart';
 import 'package:lisan/screens/ielts_plan.dart';
 import 'package:lisan/placement_data.dart';
@@ -159,6 +162,44 @@ void main() {
       expect(c.id, 'vocab');
       expect(c.progress, 0);
       expect(c.done, isFalse);
+    });
+  });
+
+  group('الإصدار 0.19', () {
+    test('قياس الطلاقة: كلمات في الدقيقة وكلمات الحشو', () {
+      final r = fluencyOf('Well um I think um it is good', 30);
+      expect(r.$1, 16);
+      expect(r.$3['um'], 2);
+      expect(r.$2, greaterThanOrEqualTo(2));
+      expect(fluencyOf('hello', 0).$1, 0);
+    });
+
+    test('أفضل ساعة للتذكير', () {
+      expect(bestHourOf([9, 9]), isNull);
+      expect(bestHourOf([9, 21, 21, 21, 8, 21]), 21);
+    });
+
+    test('توقّع درجة الآيلتس', () {
+      final s = AppState();
+      expect(predictBand(s), isNull);
+      for (final k in ['listen', 'read', 'write', 'speak']) {
+        s.skillLog.add({'k': k, 'v': 72, 'd': '2026-12-01'});
+        s.skillLog.add({'k': k, 'v': 74, 'd': '2026-12-02'});
+      }
+      final p = predictBand(s)!;
+      expect(p.$1, 6.5);
+      expect(p.$2, 8);
+    });
+
+    test('مقارنة الفصل تحدّد أضعف مهارة', () {
+      final (avg, weak) = classSkillAverages([
+        {'skills': {'read': 80, 'write': 40}},
+        {'skills': {'read': 60, 'write': 50}},
+        null,
+      ]);
+      expect(avg['read'], 70);
+      expect(avg['write'], 45);
+      expect(weak, 'write');
     });
   });
 }

@@ -1,3 +1,9 @@
+import 'dart:math' as math;
+
+import 'package:flutter/services.dart';
+import 'package:qr_flutter/qr_flutter.dart';
+
+import '../cloud.dart';
 import 'package:flutter/material.dart';
 
 import '../brand.dart';
@@ -197,6 +203,11 @@ class _CertificatePageState extends State<CertificatePage> {
                 },
           icon: const Icon(Icons.picture_as_pdf_rounded),
           label: const Tx('حفظ PDF'),
+        ),
+        OutlinedButton.icon(
+          onPressed: busy ? null : () => issueVerifiable(context, name.text.trim(), testTitle('${c['t']}'), '${c['level'] ?? ''}', (c['v'] as num?)?.toInt() ?? 0),
+          icon: const Icon(Icons.qr_code_2_rounded),
+          label: const Tx('رابط تحقق (QR)'),
         ),
       ]),
       if (!gold) const Padding(padding: EdgeInsets.only(top: 10), child: Muted('💡 الإطار الذهبي مكافأة تُفتح عند ١٠٠٠ نقطة.', size: 12.5)),
@@ -443,4 +454,59 @@ class _ShareCardPageState extends State<ShareCardPage> {
       ],
     ]);
   }
+}
+
+
+// ------------------------------------------------------------ شهادة قابلة للتحقق
+const verifyBase = 'https://engbakrmaher-alt.github.io/mada-app/verify.html?id=';
+
+/// يصدر رقمًا عامًا للشهادة ويعرض رابط التحقق ورمز QR
+Future<void> issueVerifiable(BuildContext context, String name, String title, String level, int score) async {
+  if (!Cloud.signedIn) {
+    snack(context, 'سجّل الدخول من «الإعدادات ← حسابي» أولًا لإصدار شهادة قابلة للتحقق.');
+    return;
+  }
+  if (name.isEmpty) {
+    snack(context, 'اكتب اسمك على الشهادة أولًا.');
+    return;
+  }
+  const abc = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+  final r = math.Random.secure();
+  final id = List.generate(8, (_) => abc[r.nextInt(abc.length)]).join();
+  try {
+    await Cloud.db.from('public_certs').insert({'id': id, 'name': name, 'title': title, 'level': level.toUpperCase(), 'score': score});
+  } catch (e) {
+    if (context.mounted) snack(context, Cloud.err(e));
+    return;
+  }
+  if (!context.mounted) return;
+  final link = '$verifyBase$id';
+  await showDialog(
+    context: context,
+    builder: (d) => AlertDialog(
+      title: const Tx('شهادة قابلة للتحقق'),
+      content: SizedBox(
+        width: 320,
+        child: Column(mainAxisSize: MainAxisSize.min, children: [
+          QrImageView(data: link, size: 200, backgroundColor: Colors.white),
+          const SizedBox(height: 8),
+          Text('${tr('رقم الشهادة')}: $id', style: const TextStyle(fontWeight: FontWeight.w800)),
+          const SizedBox(height: 4),
+          SelectableText(link, textDirection: TextDirection.ltr, style: const TextStyle(fontSize: 12, color: MC.muted)),
+          const SizedBox(height: 6),
+          const Tx('أي شخص يمسح الرمز أو يفتح الرابط يرى أن الشهادة صادرة من «مدى» باسمك.', style: TextStyle(fontSize: 12.5, color: MC.muted)),
+        ]),
+      ),
+      actions: [
+        TextButton(
+          onPressed: () async {
+            await Clipboard.setData(ClipboardData(text: link));
+            if (d.mounted) snack(d, 'نُسخ الرابط ✓');
+          },
+          child: const Tx('انسخ الرابط'),
+        ),
+        FilledButton(onPressed: () => Navigator.pop(d), child: const Tx('تم')),
+      ],
+    ),
+  );
 }

@@ -120,9 +120,13 @@ jobs:
     needs: [version, windows, android]
     runs-on: ubuntu-latest
     steps:
+      - uses: actions/checkout@v4
+        with:
+          path: src
       - uses: actions/download-artifact@v4
         with:
           merge-multiple: true
+      - run: cd src/extension && zip -r ../../mada-browser-extension.zip .
       # الوسم الذي فيه «-» (مثل v0.17.0-beta.1) يُنشر نسخة تجريبية لا تصل إلا لمن فعّل «النسخ التجريبية»
       - uses: softprops/action-gh-release@v2
         with:
@@ -133,6 +137,7 @@ jobs:
             mada-android-arm32.apk
             mada-android-x64.apk
             mada-android.aab
+            mada-browser-extension.zip
           tag_name: ${{ needs.version.outputs.tag }}
           target_commitish: ${{ github.sha }}
           generate_release_notes: true

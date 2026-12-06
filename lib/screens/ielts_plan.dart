@@ -77,6 +77,27 @@ List<(int, String)> buildIeltsPlan(IeltsPlan p, [DateTime? now]) {
   return out;
 }
 
+/// تقدير تقريبي لدرجة الآيلتس من آخر درجات المهارات الأربع (null إن كانت البيانات قليلة)
+(double, int)? predictBand(AppState s) {
+  const skills = ['listen', 'read', 'write', 'speak'];
+  final vals = <double>[];
+  var n = 0;
+  for (final k in skills) {
+    final v = s.skillLog.where((e) => e['k'] == k).map((e) => (e['v'] as num).toDouble()).toList();
+    if (v.isEmpty) continue;
+    final last = v.length > 10 ? v.sublist(v.length - 10) : v;
+    vals.add(last.reduce((a, b) => a + b) / last.length);
+    n += last.length;
+  }
+  if (vals.length < 2 || n < 6) return null;
+  final pct = vals.reduce((a, b) => a + b) / vals.length;
+  const steps = [(30, 3.5), (40, 4.5), (50, 5.0), (60, 5.5), (70, 6.0), (78, 6.5), (85, 7.0), (90, 7.5), (95, 8.0)];
+  for (final (lim, band) in steps) {
+    if (pct < lim) return (band, n);
+  }
+  return (8.5, n);
+}
+
 class IeltsPlanScreen extends StatefulWidget {
   const IeltsPlanScreen({super.key});
   @override
@@ -133,7 +154,25 @@ class _IeltsPlanScreenState extends State<IeltsPlanScreen> {
     if (!loaded) return const Center(child: CircularProgressIndicator());
     final p = plan;
     final left = p?.daysLeft() ?? 0;
+    final pred = predictBand(AppScope.of(context));
     return PageBody(children: [
+      if (pred != null)
+        Padding(
+          padding: const EdgeInsets.only(bottom: 12),
+          child: Panel(
+            child: Row(children: [
+              Text(pred.$1.toStringAsFixed(1), style: display(40, color: MC.violet)),
+              const SizedBox(width: 14),
+              Expanded(
+                child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                  Tx('درجتك المتوقعة الآن (تقدير)', style: display(16)),
+                  Tx('مبنية على آخر ${pred.$2} تمرينًا في المهارات الأربع. التقدير يقرّبك من الصورة، ولا يغني عن محاكاة كاملة.',
+                      style: const TextStyle(color: MC.muted, height: 1.5, fontSize: 13)),
+                ]),
+              ),
+            ]),
+          ),
+        ),
       if (p != null && left >= 0)
         Panel(
           gradient: const LinearGradient(colors: [Color(0xFFFFE3E0), Color(0xFFE6DDFF)]),

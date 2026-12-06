@@ -56,8 +56,33 @@ class Voice {
         _ttsReady = true;
       }
       await _tts.setSpeechRate(slow ? _slowRate : _normalRate);
+      await _tts.setPitch(pitch);
       await _tts.stop();
       await _tts.speak(text);
+    } catch (_) {}
+  }
+
+  /// نبرة سُهيل (من متجر النقاط)
+  double pitch = 1.0;
+
+  /// نطق بسرعة ونبرة محدّدتين (للإملاء المتدرّج ومختبر التنغيم)
+  Future<void> sayWith(String text, {double rate = 1.0, double tone = 1.0}) async {
+    if (text.trim().isEmpty) return;
+    if (useNativeVoice) {
+      await nativeSay(text, (_speed * rate).clamp(0.4, 2.0).toDouble(), false, _accent);
+      return;
+    }
+    try {
+      if (!_ttsReady) {
+        await _tts.setLanguage(_accent);
+        await _tts.awaitSpeakCompletion(true);
+        _ttsReady = true;
+      }
+      await _tts.setSpeechRate((_normalRate * rate).clamp(0.1, _mobile ? 1.0 : 2.0).toDouble());
+      await _tts.setPitch(tone.clamp(0.5, 2.0).toDouble());
+      await _tts.stop();
+      await _tts.speak(text);
+      await _tts.setPitch(pitch);
     } catch (_) {}
   }
 

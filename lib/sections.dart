@@ -1,3 +1,4 @@
+import 'screens/labs.dart';
 import 'screens/call.dart';
 import 'screens/handwrite.dart';
 import 'screens/ielts_plan.dart';
@@ -56,6 +57,7 @@ List<(String, List<Section>)> learnParts(BuildContext context) {
       _s(context, 'art:calendar', 'التقويم', Icons.calendar_month_rounded, MC.coral, const CalendarScreen()),
       _s(context, 'art:notes', 'الملاحظات', Icons.edit_note_rounded, MC.peach, const NotesScreen()),
       _s(context, 'art:certs', 'الشهادات', Icons.workspace_premium_rounded, MC.goldDeep, const CertificatesScreen()),
+      _s(context, 'art:labs', 'مختبرات مدى', Icons.science_rounded, MC.teal, const LabsHub()),
     ]),
     ('المهارات', [
       _s(context, Img.speak, 'المحادثة', Icons.mic_rounded, MC.teal, const SpeakScreen()),

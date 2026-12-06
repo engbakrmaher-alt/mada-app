@@ -91,13 +91,14 @@ class Muted extends StatelessWidget {
 class En extends StatelessWidget {
   final String text;
   final TextStyle? style;
-  const En(this.text, {super.key, this.style});
+  final TextAlign textAlign;
+  const En(this.text, {super.key, this.style, this.textAlign = TextAlign.left});
   @override
   Widget build(BuildContext context) => Directionality(
         textDirection: TextDirection.ltr,
         child: SizedBox(
           width: double.infinity,
-          child: SelectableText(text, style: enText(16, weight: FontWeight.w400).merge(style), textAlign: TextAlign.left),
+          child: SelectableText(text, style: enText(16, weight: FontWeight.w400).merge(style), textAlign: textAlign),
         ),
       );
 }

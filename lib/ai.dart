@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:convert';
 
+import 'extras.dart';
 import 'package:http/http.dart' as http;
 
 import 'state.dart';
@@ -48,6 +49,7 @@ class AiService {
     }
     // توفير البيانات: النموذج الخفيف دائمًا
     if (settings.dataSaver) quick = true;
+    prompt = Extras.I.personaPrompt + prompt; // شخصية المدرّس التي اختارها المتعلّم
     final plan = settings.dataSaver ? [true, true] : [quick, quick, !quick];
     AiError? last;
     for (var i = 0; i < plan.length; i++) {

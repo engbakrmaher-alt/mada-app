@@ -82,7 +82,7 @@ class _AssignmentsTabState extends State<AssignmentsTab> {
           return RefreshIndicator(
             onRefresh: () async => _reload(),
             child: PageBody(children: [
-              if (widget.owner)
+              if (widget.owner) ...[
                 GradientButton(
                   label: 'واجب جديد',
                   icon: Icons.add_task_rounded,
@@ -91,6 +91,17 @@ class _AssignmentsTabState extends State<AssignmentsTab> {
                     _reload();
                   },
                 ),
+                const SizedBox(height: 8),
+                OutlinedButton.icon(
+                  style: OutlinedButton.styleFrom(minimumSize: const Size.fromHeight(46), shape: const StadiumBorder()),
+                  onPressed: () async {
+                    await openPage(context, 'بنك المعلّمين', SharedBankScreen(groupId: widget.groupId));
+                    _reload();
+                  },
+                  icon: const Icon(Icons.library_books_rounded),
+                  label: const Tx('استورد من بنك المعلّمين'),
+                ),
+              ],
               const SizedBox(height: 12),
               if (list.isEmpty)
                 Panel(child: Muted(widget.owner ? 'لا واجبات بعد. أضف واجبًا: أسئلة اختيار من متعدد تُصحَّح تلقائيًا.' : 'لا واجبات بعد.')),
@@ -159,7 +170,7 @@ class _NewAssignmentScreenState extends State<NewAssignmentScreen> {
   String level = 'b1';
   int count = 8;
   final questions = <Map<String, dynamic>>[]; // {q, options, answer}
-  bool busy = false;
+  bool busy = false, shared = false;
   String err = '';
 
   @override
@@ -244,6 +255,7 @@ Return ONLY JSON: {"title":"short English title","questions":[{"q":"...","option
         'questions': [for (final q in questions) {'q': q['q'], 'options': q['options']}],
         'answer_key': [for (final q in questions) q['answer']],
         'due_at': due.toUtc().toIso8601String(),
+        'shared': shared,
       });
       if (mounted) {
         snack(context, 'نُشر الواجب ✓');
@@ -320,6 +332,13 @@ Return ONLY JSON: {"title":"short English title","questions":[{"q":"...","option
                   En('${k == q['answer'] ? '✓' : '○'} $o', style: TextStyle(color: k == q['answer'] ? MC.teal : MC.ink, fontWeight: k == q['answer'] ? FontWeight.w800 : FontWeight.w400)),
               ]),
             ),
+          SwitchListTile(
+            contentPadding: EdgeInsets.zero,
+            value: shared,
+            onChanged: (v) => setState(() => shared = v),
+            title: const Tx('شاركه في بنك المعلّمين'),
+            subtitle: const Tx('يستطيع معلّمون آخرون استيراده لفصولهم (دون أسماء طلابك أو نتائجهم).'),
+          ),
           const SizedBox(height: 8),
           GradientButton(label: 'انشر الواجب', icon: Icons.send_rounded, onPressed: busy ? null : _publish),
         ],
@@ -543,5 +562,114 @@ class _ClassReportScreenState extends State<ClassReportScreen> {
           ]),
         ),
     ]);
+  }
+}
+
+
+// ------------------------------------------------------------------ بنك المعلّمين
+class SharedBankScreen extends StatefulWidget {
+  final String groupId;
+  const SharedBankScreen({super.key, required this.groupId});
+  @override
+  State<SharedBankScreen> createState() => _SharedBankScreenState();
+}
+
+class _SharedBankScreenState extends State<SharedBankScreen> {
+  late final Future<List> data = Cloud.db.rpc('shared_bank').then((r) => r as List);
+  final done = <String>{};
+
+  Future<void> _import(Map a) async {
+    try {
+      await Cloud.db.rpc('import_shared', params: {
+        'p_id': a['id'],
+        'p_group': widget.groupId,
+        'p_due': DateTime.now().add(const Duration(days: 3)).toUtc().toIso8601String(),
+      });
+      setState(() => done.add('${a['id']}'));
+      if (mounted) snack(context, 'استُورد الواجب، وموعد تسليمه بعد ٣ أيام ✓');
+    } catch (e) {
+      if (mounted) snack(context, Cloud.err(e));
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) => FutureBuilder(
+        future: data,
+        builder: (context, snap) {
+          if (snap.hasError) return PageBody(children: [ErrorText(Cloud.err(snap.error!))]);
+          if (!snap.hasData) return const Center(child: CircularProgressIndicator());
+          final list = snap.data!;
+          return PageBody(children: [
+            if (list.isEmpty) const Panel(child: Muted('البنك فارغ الآن. كن أول من يشارك واجبًا!')),
+            for (final a in list)
+              Padding(
+                padding: const EdgeInsets.only(bottom: 8),
+                child: Material(
+                  color: Colors.white,
+                  borderRadius: BorderRadius.circular(20),
+                  child: ListTile(
+                    title: Text('${a['title']}', style: const TextStyle(fontWeight: FontWeight.w800)),
+                    subtitle: Text('${a['n']} ${tr('سؤال')} · ${a['author'] ?? '—'}'),
+                    trailing: done.contains('${a['id']}')
+                        ? const Icon(Icons.check_circle_rounded, color: MC.teal)
+                        : FilledButton.tonal(onPressed: () => _import(Map<String, dynamic>.from(a as Map)), child: const Tx('استورد')),
+                  ),
+                ),
+              ),
+          ]);
+        },
+      );
+}
+
+/// متوسط كل مهارة في الفصل، وأضعفها (لتقرير المقارنة)
+(Map<String, int>, String?) classSkillAverages(List<Map?> summaries) {
+  final sums = <String, List<num>>{};
+  for (final s in summaries) {
+    final sk = (s?['skills'] as Map?) ?? {};
+    for (final e in sk.entries) {
+      if (e.value is num) sums.putIfAbsent('${e.key}', () => []).add(e.value as num);
+    }
+  }
+  final avg = {for (final e in sums.entries) e.key: (e.value.reduce((a, b) => a + b) / e.value.length).round()};
+  String? weakest;
+  for (final e in avg.entries) {
+    if (weakest == null || e.value < avg[weakest]!) weakest = e.key;
+  }
+  return (avg, weakest);
+}
+
+class ClassCompareCard extends StatelessWidget {
+  final List<Map?> summaries;
+  const ClassCompareCard({super.key, required this.summaries});
+
+  @override
+  Widget build(BuildContext context) {
+    final (avg, weakest) = classSkillAverages(summaries);
+    if (avg.isEmpty) return const SizedBox.shrink();
+    return Panel(
+      child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+        Tx('مقارنة الفصل: متوسط كل مهارة', style: display(16)),
+        const SizedBox(height: 8),
+        for (final k in AppState.skills.where(avg.containsKey))
+          Padding(
+            padding: const EdgeInsets.symmetric(vertical: 4),
+            child: Row(children: [
+              SizedBox(width: 80, child: Tx(AppState.skillAr[k]!, style: TextStyle(fontWeight: k == weakest ? FontWeight.w900 : FontWeight.w600))),
+              Expanded(
+                child: ClipRRect(
+                  borderRadius: BorderRadius.circular(99),
+                  child: LinearProgressIndicator(value: avg[k]! / 100, minHeight: 10, backgroundColor: MC.line, color: k == weakest ? MC.coral : MC.teal),
+                ),
+              ),
+              SizedBox(width: 48, child: Text('${avg[k]}%', textAlign: TextAlign.end)),
+            ]),
+          ),
+        if (weakest != null)
+          Padding(
+            padding: const EdgeInsets.only(top: 6),
+            child: Tx('أضعف مهارة في الفصل: ${AppState.skillAr[weakest]} — جرّب واجبًا جماعيًا عليها.', style: const TextStyle(color: MC.coral, fontWeight: FontWeight.w700)),
+          ),
+      ]),
+    );
   }
 }

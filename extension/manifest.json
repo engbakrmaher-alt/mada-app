@@ -1,0 +1,9 @@
+{
+  "manifest_version": 3,
+  "name": "مدى · Mada — ابحث عن الكلمة",
+  "version": "1.0.0",
+  "description": "ظلّل أي كلمة إنجليزية في المتصفح، ثم اضغط بالزر الأيمن ← «ابحث في مدى».",
+  "permissions": ["contextMenus"],
+  "background": { "service_worker": "background.js" },
+  "icons": { "128": "icon128.png" }
+}

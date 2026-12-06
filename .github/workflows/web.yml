@@ -36,6 +36,7 @@ jobs:
       - run: |
           mkdir -p site
           cp landing/index.html site/index.html
+          cp landing/verify.html site/verify.html
           cp assets/icon/app_icon.png site/icon.png
           cp -r build/web site/app
       - uses: actions/upload-pages-artifact@v3

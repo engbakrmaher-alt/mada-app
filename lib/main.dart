@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:math' as math;
 import 'dart:ui' show PlatformDispatcher;
 
+import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
@@ -34,6 +35,9 @@ import 'theme.dart';
 import 'widgets.dart';
 import 'updater.dart';
 import 'film_store.dart';
+import 'extras.dart';
+import 'voice.dart';
+import 'screens/shop.dart' show frameColors;
 import 'word_of_day.dart';
 import 'whats_new.dart';
 
@@ -47,6 +51,8 @@ Future<void> main() async {
   await Cloud.init();
   await FilmStore.init();
   await startupMigration();
+  await Extras.I.load();
+  Voice.I.pitch = Extras.I.sohailPitch;
   await Updater.loadPrefs();
   // كل تغيير محلي يُعلَّم للرفع، ويُرفع تلقائيًا عند توفّر الاتصال
   AppState.onChange = () {
@@ -78,7 +84,7 @@ class MadaApp extends StatelessWidget {
   Widget build(BuildContext context) => AppScope(
         state: state,
         child: ListenableBuilder(
-          listenable: state,
+          listenable: Listenable.merge([state, Extras.I]),
           builder: (context, _) => MaterialApp(
             title: '${Brand.nameAr} · ${Brand.nameEn}',
             debugShowCheckedModeBanner: false,
@@ -90,11 +96,14 @@ class MadaApp extends StatelessWidget {
                 textDirection: uiEn ? TextDirection.ltr : TextDirection.rtl,
                 child: MediaQuery(
                   data: MediaQuery.of(context).copyWith(
-                    textScaler: TextScaler.linear(state.settings.textScale * textBoost),
+                    textScaler: TextScaler.linear(state.settings.textScale * textBoost * (Extras.I.dyslexia ? 1.12 : 1)),
                     boldText: state.settings.highContrast,
                     highContrast: state.settings.highContrast,
                   ),
-                  child: child!,
+                  // وضع عُسر القراءة: مسافات أوسع بين الحروف والأسطر
+                  child: Extras.I.dyslexia
+                      ? DefaultTextStyle.merge(style: const TextStyle(letterSpacing: 0.9, height: 1.8, wordSpacing: 2.5), child: child!)
+                      : child!,
                 ),
               );
               // الألوان الفاتحة دائمًا (أُلغي الوضع الداكن)
@@ -138,6 +147,15 @@ class _HomeShellState extends State<HomeShell> with WidgetsBindingObserver {
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (mounted) pushWordWidget(AppScope.read(context));
     });
+    // رابط من إضافة المتصفح: ‎/app/?q=word يفتح القاموس على الكلمة
+    if (kIsWeb) {
+      final q = Uri.base.queryParameters['q']?.trim();
+      if (q != null && q.isNotEmpty) {
+        WidgetsBinding.instance.addPostFrameCallback((_) {
+          if (mounted) openPage(context, 'القاموس', DictionaryScreen(query: q));
+        });
+      }
+    }
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) return;
       for (final img in const [Img.homeBanner, Img.speak, Img.writing, Img.listen, Img.pronounce, Img.grammar, Img.vocab, Img.dictionary,
@@ -484,10 +502,17 @@ class _TopCapsule extends StatelessWidget {
                 ),
               ),
               const SizedBox(width: 6),
-              Container(
-                padding: const EdgeInsets.all(2),
-                decoration: const BoxDecoration(shape: BoxShape.circle, gradient: LinearGradient(colors: [Color(0xFFFF9BC9), Color(0xFF9FB4FF)])),
-                child: avatar,
+              // إطار الصورة (يُشترى من متجر النقاط)
+              ListenableBuilder(
+                listenable: Extras.I,
+                builder: (_, __) => Container(
+                  padding: EdgeInsets.all(Extras.I.frame.isEmpty ? 2 : 3.5),
+                  decoration: BoxDecoration(
+                    shape: BoxShape.circle,
+                    gradient: LinearGradient(colors: frameColors(Extras.I.frame) ?? const [Color(0xFFFF9BC9), Color(0xFF9FB4FF)]),
+                  ),
+                  child: avatar,
+                ),
               ),
             ]),
           ),

@@ -372,8 +372,11 @@ class _Rings extends CustomPainter {
 // =====================================================================
 // ✈️ مواقف من الحياة: معرض بطاقات، كل بطاقة مكالمة بدور مختلف
 // =====================================================================
-const _lifeIds = ['airport', 'restaurant', 'interview', 'doctor', 'travel', 'shopping', 'bank', 'pharmacy', 'taxi', 'small', 'meeting', 'call', 'service', 'free'];
+const _lifeIds = ['debate', 'journalist', 'group', 'airport', 'restaurant', 'interview', 'doctor', 'travel', 'shopping', 'bank', 'pharmacy', 'taxi', 'small', 'meeting', 'call', 'service', 'free'];
 const _lifeIcons = {
+  'debate': ('⚖️', Color(0xFFE5484D)),
+  'journalist': ('🎤', Color(0xFF6A5ACD)),
+  'group': ('👥', Color(0xFF22B07D)),
   'airport': ('✈️', Color(0xFF4FA3FF)),
   'restaurant': ('🍽️', Color(0xFFFF8A3D)),
   'interview': ('💼', Color(0xFF8F6BFF)),

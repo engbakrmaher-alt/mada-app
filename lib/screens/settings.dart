@@ -10,6 +10,7 @@ import '../widgets.dart';
 import '../updater.dart';
 import 'offline_card.dart';
 import 'admin.dart';
+import '../extras.dart';
 import '../reminders.dart';
 import 'account.dart';
 import 'placement.dart';
@@ -339,6 +340,19 @@ class _SettingsScreenState extends State<SettingsScreen> {
               child: const Tx('غيّر الوقت'),
             ),
           ]),
+          // التذكير الذكي: أكثر ساعة تفتح فيها التطبيق عادةً
+          if (Extras.I.bestHour != null && Extras.I.bestHour != st.reminderHour)
+            Align(
+              alignment: AlignmentDirectional.centerStart,
+              child: TextButton.icon(
+                onPressed: () => setState(() {
+                  st.reminderHour = Extras.I.bestHour!;
+                  st.reminderMinute = 0;
+                }),
+                icon: const Icon(Icons.auto_awesome_rounded, size: 18),
+                label: Tx('اقتراح ذكي: الساعة ${Extras.I.bestHour.toString().padLeft(2, '0')}:00 (وقتك المعتاد)'),
+              ),
+            ),
           _label('بماذا يذكّرك؟'),
           Choice<String>(options: reminderKinds, value: st.reminderKind, onChanged: (v) => setState(() => st.reminderKind = v)),
         ],
@@ -457,6 +471,9 @@ class _SettingsScreenState extends State<SettingsScreen> {
       _group('الحساب والمزامنة', Icons.cloud_sync_rounded, MG.ocean, [
         const SyncCard(),
         const AdminEntry(),
+      ]),
+      _group('تخصيص التعلّم', Icons.tune_rounded, MG.royal, [
+        const PersonalizeCard(),
       ]),
       _group('التحديثات', Icons.system_update_rounded, MG.coral, [
         const UpdateCard(),
@@ -658,4 +675,37 @@ class PrivacyScreen extends StatelessWidget {
         _item(Icons.child_care_rounded, 'الصغار',
             'إذا استخدم التطبيقَ طفل، فليكن ذلك بإشراف وليّ الأمر، لأن بعض الأقسام ترسل النصوص إلى مزوّد الذكاء الاصطناعي.'),
       ]);
+}
+
+
+/// 🎛️ شخصية المدرّس ووضع عُسر القراءة
+class PersonalizeCard extends StatelessWidget {
+  const PersonalizeCard({super.key});
+  static const personas = [
+    ('friendly', 'ودود', '😊'),
+    ('strict', 'صارم ودقيق', '🧐'),
+    ('funny', 'مرح', '😄'),
+    ('patient', 'صبور جدًا', '🤗'),
+  ];
+
+  @override
+  Widget build(BuildContext context) => ListenableBuilder(
+        listenable: Extras.I,
+        builder: (context, _) => Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          const Tx('شخصية المدرّس (سُهيل)', style: TextStyle(fontWeight: FontWeight.w800)),
+          const SizedBox(height: 6),
+          Wrap(spacing: 6, runSpacing: 6, children: [
+            for (final (id, name, emoji) in personas)
+              ChoiceChip(label: Text('$emoji ${tr(name)}'), selected: Extras.I.persona == id, onSelected: (_) => Extras.I.setPersona(id)),
+          ]),
+          const SizedBox(height: 8),
+          SwitchListTile(
+            contentPadding: EdgeInsets.zero,
+            value: Extras.I.dyslexia,
+            onChanged: Extras.I.setDyslexia,
+            title: const Tx('وضع عُسر القراءة'),
+            subtitle: const Tx('خط أكبر ومسافات أوسع بين الحروف والأسطر لقراءة أسهل.'),
+          ),
+        ]),
+      );
 }

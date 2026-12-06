@@ -1112,6 +1112,8 @@ class _Dashboard extends StatelessWidget {
                   ),
                 ),
               ),
+            ClassCompareCard(summaries: [for (final m in list) m['s'] as Map?]),
+            const SizedBox(height: 10),
             const Panel(
               color: MC.tealSoft,
               child: Tx('ترى هنا تقدّم كل عضو كما يُزامنه تطبيقه: النقاط والسلسلة ودقائق الأسبوع ومستوى المهارات. يتحدّث تلقائيًا عند كل مزامنة.',
