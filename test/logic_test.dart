@@ -1,4 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:lisan/diff.dart';
+import 'package:lisan/motivation.dart';
+import 'package:lisan/screens/ielts_plan.dart';
 import 'package:lisan/placement_data.dart';
 import 'package:lisan/screens/voice_review.dart';
 import 'package:lisan/state.dart';
@@ -13,6 +16,20 @@ void main() {
       expect(isNewer('0.15.0', '0.15.0'), isFalse);
       expect(isNewer('0.9.9', '0.15.0'), isFalse);
       expect(isNewer('1.0.0', '0.99.9'), isTrue);
+    });
+
+    test('النسخ التجريبية', () {
+      expect(isNewer('v0.17.0-beta.1', '0.16.0'), isTrue);
+      expect(isNewer('0.17.0', '0.17.0-beta.3'), isTrue);
+      expect(isNewer('0.17.0-beta.3', '0.17.0'), isFalse);
+      expect(isNewer('0.17.0-beta.3', '0.17.0-beta.2'), isTrue);
+    });
+
+    test('يختار ملف المعالج المناسب', () {
+      expect(wantedAssets('android', '3.9.0 (stable) on "android_arm64"').first, 'mada-android-arm64.apk');
+      expect(wantedAssets('android', '3.9.0 (stable) on "android_arm"').first, 'mada-android-arm32.apk');
+      expect(wantedAssets('android', 'x').first, 'mada-android.apk');
+      expect(wantedAssets('windows', ''), ['mada-windows.zip']);
     });
   });
 
@@ -99,5 +116,49 @@ void main() {
   test('نسبة التغيّر بين أسبوعين', () {
     expect(WeeklyReport.change(150, 100), 50);
     expect(WeeklyReport.change(50, 0), isNull);
+  });
+
+  group('النطق حرفًا بحرف', () {
+    test('يجد أقرب كلمة ويلوّن الحروف', () {
+      expect(closestHeard('through', 'I went true the door'), 'true');
+      final d = letterDiff('three', 'tree');
+      expect(d.map((e) => e.$2).toList(), [true, false, true, true, true]);
+      expect(letterDiff('cat', null).every((e) => !e.$2), isTrue);
+      expect(closestHeard('elephant', 'hi'), isNull);
+    });
+  });
+
+  group('خطة الآيلتس', () {
+    test('خطة حتى يوم الامتحان مع مراجعة خفيفة قبله', () {
+      final now = DateTime(2026, 12, 1);
+      final p = IeltsPlan(DateTime(2026, 12, 15), 7.0, 5.5);
+      final plan = buildIeltsPlan(p, now);
+      expect(plan.length, 14);
+      expect(plan.last.$2, contains('يوم الامتحان'));
+      expect(plan[plan.length - 2].$2, contains('مراجعة خفيفة'));
+      expect(buildIeltsPlan(IeltsPlan(DateTime(2026, 11, 1), 7, 6), now), isEmpty);
+    });
+  });
+
+  group('الشجرة وتحدي الشهر', () {
+    test('تكبر الشجرة بالأيام وتذبل بعد الانقطاع', () {
+      final s = AppState();
+      final now = DateTime(2026, 12, 20);
+      expect(treeOf(s, now).stage, 0);
+      s.days = [for (var i = 0; i < 8; i++) dayKey(now.subtract(Duration(days: i)))];
+      final t = treeOf(s, now);
+      expect(t.stage, 3);
+      expect(t.wilting, isFalse);
+      expect(treeOf(s, now.add(const Duration(days: 5))).wilting, isTrue);
+    });
+
+    test('تحدي الشهر يحسب هذا الشهر فقط', () {
+      final s = AppState();
+      final now = DateTime(2026, 12, 20); // 12 % 4 == 0 → المفردات
+      final c = monthChallenge(s, now);
+      expect(c.id, 'vocab');
+      expect(c.progress, 0);
+      expect(c.done, isFalse);
+    });
   });
 }

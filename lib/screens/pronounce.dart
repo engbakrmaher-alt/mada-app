@@ -223,6 +223,14 @@ class _PronounceScreenState extends State<PronounceScreen> {
               const SizedBox(height: 14),
               BigScore('${res!.percent}%', res!.percent == 100 ? 'نطق واضح جدًا 👏' : 'الكلمات الحمراء تحتاج إلى نطق أوضح'),
               const SizedBox(height: 12),
+              if (res!.missed.isNotEmpty) ...[
+                const Tx('حرفًا بحرف: الأحمر ما لم يصل بوضوح', style: TextStyle(fontWeight: FontWeight.w700, fontSize: 13)),
+                const SizedBox(height: 6),
+                Wrap(spacing: 8, runSpacing: 8, children: [
+                  for (final w in res!.missed.take(6)) _LetterChip(word: w, heard: closestHeard(w, heard)),
+                ]),
+                const SizedBox(height: 12),
+              ],
               if (res!.missed.isNotEmpty && tips.isEmpty)
                 Align(
                   alignment: AlignmentDirectional.centerStart,
@@ -314,6 +322,41 @@ class _WordDiag extends StatelessWidget {
                 ),
           ]),
       ]),
+    );
+  }
+}
+
+
+/// كلمة ملوّنة حرفًا بحرف مع ما سمعه التطبيق تحتها
+class _LetterChip extends StatelessWidget {
+  final String word;
+  final String? heard;
+  const _LetterChip({required this.word, required this.heard});
+
+  @override
+  Widget build(BuildContext context) {
+    final letters = letterDiff(word, heard);
+    return InkWell(
+      borderRadius: BorderRadius.circular(14),
+      onTap: () => Voice.I.say(word, slow: true),
+      child: Container(
+        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+        decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(14), border: Border.all(color: MC.line)),
+        child: Column(mainAxisSize: MainAxisSize.min, children: [
+          Directionality(
+            textDirection: TextDirection.ltr,
+            child: Row(mainAxisSize: MainAxisSize.min, children: [
+              for (final (c, ok) in letters)
+                Text(c,
+                    style: enText(22,
+                        weight: FontWeight.w800, color: ok ? MC.teal : const Color(0xFFE5484D))),
+              const SizedBox(width: 6),
+              const Icon(Icons.volume_up_rounded, size: 16, color: MC.muted),
+            ]),
+          ),
+          Text(heard == null ? tr('لم يُسمع') : '${tr('سُمع')}: $heard', style: const TextStyle(fontSize: 11.5, color: MC.muted)),
+        ]),
+      ),
     );
   }
 }

@@ -10,6 +10,7 @@ import '../state.dart';
 import '../theme.dart';
 import '../widgets.dart';
 import 'weekly_report.dart';
+import 'motivation_widgets.dart';
 import 'grammar.dart';
 import 'listen.dart';
 import 'review.dart';
@@ -177,6 +178,8 @@ class _ProgressScreenState extends State<ProgressScreen> {
           onPressed: () => openPage(context, 'التقرير الأسبوعي', const WeeklyReportScreen()),
         ),
       ),
+      const BadgeShelf(),
+      const SizedBox(height: 12),
       // اقتراح الخطوة التالية
       Panel(
         gradient: MG.candy,

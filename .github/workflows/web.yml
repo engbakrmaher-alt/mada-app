@@ -31,10 +31,16 @@ jobs:
           ./setup.ps1
           ./rename_app.ps1
           dart run flutter_launcher_icons
-      - run: flutter build web --release --base-href /${{ github.event.repository.name }}/
+      # الصفحة الرئيسية = صفحة التعريف، والتطبيق نفسه في /app/
+      - run: flutter build web --release --base-href /${{ github.event.repository.name }}/app/
+      - run: |
+          mkdir -p site
+          cp landing/index.html site/index.html
+          cp assets/icon/app_icon.png site/icon.png
+          cp -r build/web site/app
       - uses: actions/upload-pages-artifact@v3
         with:
-          path: build/web
+          path: site
   deploy:
     needs: build
     runs-on: ubuntu-latest

@@ -46,6 +46,7 @@ Future<void> main() async {
   await state.load();
   await Cloud.init();
   await FilmStore.init();
+  await Updater.loadPrefs();
   // كل تغيير محلي يُعلَّم للرفع، ويُرفع تلقائيًا عند توفّر الاتصال
   AppState.onChange = () {
     if (Cloud.signedIn) Cloud.markDirty(state);

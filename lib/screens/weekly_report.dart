@@ -5,6 +5,7 @@ import '../state.dart';
 import '../theme.dart';
 import '../weekly_report.dart';
 import '../widgets.dart';
+import 'teacher_tools.dart' show shareReport;
 
 /// 📊 شاشة التقرير الأسبوعي
 class WeeklyReportScreen extends StatelessWidget {
@@ -135,6 +136,20 @@ class WeeklyReportScreen extends StatelessWidget {
               }
               snack(context, 'أُضيفت ${r.plan.length} مهام إلى «التقويم».');
             },
+          ),
+          const SizedBox(height: 8),
+          OutlinedButton.icon(
+            style: OutlinedButton.styleFrom(minimumSize: const Size.fromHeight(48), shape: const StadiumBorder()),
+            onPressed: () => shareReport(
+              context,
+              '📊 ${tr('تقريري الأسبوعي في «مدى»')}\n'
+              '${tr('دقائق التعلّم')}: ${r.minutes} · ${tr('النقاط')}: ${r.xp} · ${tr('أيام النشاط')}: ${r.activeDays}/7\n'
+              '${tr('كلمات جديدة')}: ${r.newWords} · ${tr('مراجعات')}: ${r.reviews}\n'
+              '${tr('أحتاج تركيزًا على')}: ${AppState.skillAr[r.weakestSkill]}',
+              whatsapp: true,
+            ),
+            icon: const Icon(Icons.send_rounded),
+            label: const Tx('أرسل التقرير لوليّ أمري (واتساب)'),
           ),
         ]),
       ),

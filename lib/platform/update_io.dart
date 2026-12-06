@@ -4,6 +4,9 @@ import 'package:http/http.dart' as http;
 import 'package:open_filex/open_filex.dart';
 import 'package:path_provider/path_provider.dart';
 
+/// نص إصدار Dart (فيه نوع المعالج مثل android_arm64)
+String get dartVersion => Platform.version;
+
 /// اسم المنصة لاختيار الملف المناسب من الإصدار
 String get updatePlatform => Platform.isWindows
     ? 'windows'

@@ -373,7 +373,7 @@ class _SpeakScreenState extends State<SpeakScreen> {
       ),
       const SizedBox(height: 14),
       if (report != null) _Fluency(talk: talk, words: spokenWords, secs: spokenSecs),
-      if (report != null) _Report(report!),
+      if (report != null) TalkReport(report!),
       if (report != null) _SelfCheck(key: ValueKey(report.hashCode)),
     ]);
   }
@@ -440,9 +440,9 @@ class _SpeakScreenState extends State<SpeakScreen> {
   }
 }
 
-class _Report extends StatelessWidget {
+class TalkReport extends StatelessWidget {
   final Map r;
-  const _Report(this.r);
+  const TalkReport(this.r);
 
   List<String> _list(Object? v) => v is List ? v.map((e) => '$e').toList() : const [];
 

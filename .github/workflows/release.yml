@@ -63,8 +63,14 @@ jobs:
           ./rename_app.ps1
           dart run flutter_launcher_icons
       - run: flutter test
+      # نسخة شاملة (للتوافق مع الإصدارات القديمة) + نسخ صغيرة لكل نوع معالج
       - run: flutter build apk --release
       - run: cp build/app/outputs/flutter-apk/app-release.apk mada-android.apk
+      - run: flutter build apk --release --split-per-abi
+      - run: |
+          cp build/app/outputs/flutter-apk/app-arm64-v8a-release.apk mada-android-arm64.apk
+          cp build/app/outputs/flutter-apk/app-armeabi-v7a-release.apk mada-android-arm32.apk
+          cp build/app/outputs/flutter-apk/app-x86_64-release.apk mada-android-x64.apk
       # ملف Google Play (يُرفع يدويًا من Play Console)
       - run: flutter build appbundle --release
       - run: cp build/app/outputs/bundle/release/app-release.aab mada-android.aab
@@ -73,6 +79,9 @@ jobs:
           name: android
           path: |
             mada-android.apk
+            mada-android-arm64.apk
+            mada-android-arm32.apk
+            mada-android-x64.apk
             mada-android.aab
 
   publish:
@@ -82,10 +91,16 @@ jobs:
       - uses: actions/download-artifact@v4
         with:
           merge-multiple: true
+      # الوسم الذي فيه «-» (مثل v0.17.0-beta.1) يُنشر نسخة تجريبية لا تصل إلا لمن فعّل «النسخ التجريبية»
       - uses: softprops/action-gh-release@v2
         with:
           files: |
-            mada-windows.zip
             mada-android.apk
+            mada-windows.zip
+            mada-android-arm64.apk
+            mada-android-arm32.apk
+            mada-android-x64.apk
             mada-android.aab
           generate_release_notes: true
+          prerelease: ${{ contains(github.ref_name, '-') }}
+          make_latest: ${{ !contains(github.ref_name, '-') }}

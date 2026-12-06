@@ -9,6 +9,7 @@ import '../voice.dart';
 import '../widgets.dart';
 import '../updater.dart';
 import 'offline_card.dart';
+import 'admin.dart';
 import '../reminders.dart';
 import 'account.dart';
 import 'placement.dart';
@@ -455,6 +456,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
       // ------------------------------------------------ البيانات
       _group('الحساب والمزامنة', Icons.cloud_sync_rounded, MG.ocean, [
         const SyncCard(),
+        const AdminEntry(),
       ]),
       _group('التحديثات', Icons.system_update_rounded, MG.coral, [
         const UpdateCard(),

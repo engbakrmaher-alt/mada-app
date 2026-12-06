@@ -19,6 +19,7 @@ import 'speak.dart';
 import 'stories.dart';
 import 'focus.dart';
 import '../word_of_day.dart';
+import 'motivation_widgets.dart';
 import '../voice.dart';
 import 'intro_video.dart';
 import 'progress.dart';
@@ -273,6 +274,16 @@ class _TodayScreenState extends State<TodayScreen> {
         _CandyHero(s: s, wide: wide),
         const SizedBox(height: 14),
         _WordOfDay(s: s),
+        const SizedBox(height: 14),
+        LayoutBuilder(
+          builder: (context, c) => c.maxWidth >= 760
+              ? const Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                  Expanded(child: GrowthTreeCard()),
+                  SizedBox(width: 14),
+                  Expanded(child: MonthChallengeCard()),
+                ])
+              : const Column(children: [GrowthTreeCard(), SizedBox(height: 14), MonthChallengeCard()]),
+        ),
         const SizedBox(height: 18),
         _SessionPlan(minutes: s.settings.sessionMinutes),
         const _Suggest(),

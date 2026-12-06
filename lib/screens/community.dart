@@ -11,6 +11,7 @@ import '../state.dart';
 import '../theme.dart';
 import '../widgets.dart';
 import 'community_plus.dart';
+import 'teacher_tools.dart';
 
 // =====================================================================
 // 🌐 مجتمع مدى (يحتاج حسابًا):
@@ -993,7 +994,7 @@ class _GroupPageState extends State<GroupPage> {
 
   @override
   Widget build(BuildContext context) {
-    final tabs = [const Tab(text: 'الترتيب'), const Tab(text: 'المحادثة'), const Tab(text: 'الأنشطة'), if (owner) const Tab(text: 'لوحة المتابعة')];
+    final tabs = [Tab(text: tr('الترتيب')), Tab(text: tr('المحادثة')), Tab(text: tr('الأنشطة')), Tab(text: tr('الواجبات')), if (owner) Tab(text: tr('لوحة المتابعة'))];
     return DefaultTabController(
       length: tabs.length,
       child: Column(children: [
@@ -1030,7 +1031,8 @@ class _GroupPageState extends State<GroupPage> {
             _GroupBoard(groupId: '${g['id']}'),
             _GroupChat(groupId: '${g['id']}'),
             _Activities(groupId: '${g['id']}', owner: owner),
-            if (owner) _Dashboard(groupId: '${g['id']}'),
+            AssignmentsTab(groupId: '${g['id']}', owner: owner),
+            if (owner) _Dashboard(groupId: '${g['id']}', groupName: '${g['name'] ?? ''}'),
           ]),
         ),
       ]),
@@ -1073,8 +1075,8 @@ class _GroupChat extends StatelessWidget {
 
 /// لوحة المتابعة للمعلّم ووليّ الأمر (10.7)
 class _Dashboard extends StatelessWidget {
-  final String groupId;
-  const _Dashboard({required this.groupId});
+  final String groupId, groupName;
+  const _Dashboard({required this.groupId, required this.groupName});
 
   Future<List> _load() async {
     final members = await Cloud.db.from('group_members').select('user_id, role').eq('group_id', groupId);
@@ -1094,6 +1096,22 @@ class _Dashboard extends StatelessWidget {
           if (!snap.hasData) return const Center(child: CircularProgressIndicator());
           final list = snap.data!;
           return PageBody(children: [
+            if (list.isNotEmpty)
+              Padding(
+                padding: const EdgeInsets.only(bottom: 10),
+                child: GradientButton(
+                  label: 'تقرير الفصل PDF',
+                  icon: Icons.picture_as_pdf_rounded,
+                  onPressed: () => openPage(
+                    context,
+                    'تقرير الفصل',
+                    ClassReportScreen(groupName: groupName, members: [
+                      for (final m in list)
+                        {'name': '${(m['p'] as Map?)?['display_name'] ?? '…'}', 'avatar': '${(m['p'] as Map?)?['avatar'] ?? '🙂'}', 's': m['s']},
+                    ]),
+                  ),
+                ),
+              ),
             const Panel(
               color: MC.tealSoft,
               child: Tx('ترى هنا تقدّم كل عضو كما يُزامنه تطبيقه: النقاط والسلسلة ودقائق الأسبوع ومستوى المهارات. يتحدّث تلقائيًا عند كل مزامنة.',
@@ -1123,6 +1141,17 @@ class _Dashboard extends StatelessWidget {
             ]),
           ),
           if (stale) const Pill('يحتاج متابعة', bg: MC.coralSoft, fg: MC.coral),
+          Builder(
+            builder: (context) => PopupMenuButton<bool>(
+              tooltip: tr('أرسل التقرير لوليّ الأمر'),
+              icon: const Icon(Icons.share_rounded, color: MC.violet),
+              onSelected: (wa) => shareReport(context, memberReportText('${p['display_name'] ?? ''}', s), whatsapp: wa),
+              itemBuilder: (_) => [
+                PopupMenuItem(value: true, child: Tx('أرسل عبر واتساب')),
+                PopupMenuItem(value: false, child: Tx('مشاركة…')),
+              ],
+            ),
+          ),
         ]),
         if (s != null) ...[
           const SizedBox(height: 10),

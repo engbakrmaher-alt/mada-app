@@ -61,6 +61,10 @@ final Map<String, VScene> vscenes = {
       label: 'IELTS', orbit: [Icons.menu_book_rounded, Icons.headphones_rounded, Icons.edit_rounded, Icons.mic_rounded]),
   'toeflsim': const VScene([Color(0xFFE3F0FF), Color(0xFFFFE6EE)], null, Color(0xFF1D4ED8), 'pulse', 'badge',
       label: 'TOEFL', orbit: [Icons.school_rounded, Icons.computer_rounded, Icons.headset_mic_rounded, Icons.timer_rounded]),
+  'call': const VScene([Color(0xFFFFE0EC), Color(0xFFE0F0FF)], Icons.call_rounded, Color(0xFF22B07D), 'pulse', 'waves'),
+  'life': const VScene([Color(0xFFE0F4FF), Color(0xFFFFF0DC)], Icons.flight_takeoff_rounded, Color(0xFF3D7BFF), 'float', 'bubbles'),
+  'handwrite': const VScene([Color(0xFFFFF4E0), Color(0xFFF0E4FF)], Icons.draw_rounded, Color(0xFFB04BE0), 'write', 'notebook'),
+  'ieltsplan': const VScene([Color(0xFFFFE8E0), Color(0xFFE3FFF2)], Icons.flag_rounded, Color(0xFFE5484D), 'bounce', 'path'),
   'learn': const VScene([Color(0xFFFFE3F1), Color(0xFFDDEBFF)], Icons.school_rounded, Color(0xFF7C5CFF), 'float', 'path'),
   'account': const VScene([Color(0xFFE9E3FF), Color(0xFFFFE9DC)], Icons.emoji_events_rounded, Color(0xFFFF9F1C), 'swing', 'sparkles'),
   for (var i = 0; i < _levels.length; i++)

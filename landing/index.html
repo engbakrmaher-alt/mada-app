@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>مدى · تعلّم الإنجليزية بذكاء</title>
+<meta name="description" content="مدى: تطبيق عربي لتعلّم الإنجليزية مع مدرّس ذكي، محادثة صوتية، أفلام قصيرة، وتحضير الآيلتس.">
+<link rel="icon" href="icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;700;900&display=swap" rel="stylesheet">
+<style>
+  :root { --pink:#ff5fa8; --violet:#8f6bff; --sky:#4fa3ff; --ink:#2b1e46; --muted:#6b5c80; --bg:#fff6fb; }
+  * { box-sizing:border-box; margin:0; padding:0; }
+  body { font-family:'Tajawal',system-ui,sans-serif; color:var(--ink); background:var(--bg); line-height:1.7; }
+  a { color:inherit; text-decoration:none; }
+  .wrap { max-width:1100px; margin:0 auto; padding:0 20px; }
+  header { position:relative; overflow:hidden; padding:70px 0 90px;
+    background:linear-gradient(135deg,#ffd6e8 0%,#e6ddff 55%,#d9ecff 100%); }
+  header::before, header::after { content:''; position:absolute; border-radius:50%; filter:blur(40px); opacity:.55; }
+  header::before { width:380px; height:380px; background:#ff9bc9; top:-120px; left:-80px; }
+  header::after { width:320px; height:320px; background:#9fb4ff; bottom:-140px; right:-60px; }
+  .hero { position:relative; z-index:1; display:grid; grid-template-columns:1.2fr .8fr; gap:40px; align-items:center; }
+  .badge { display:inline-block; background:#fff; color:var(--pink); font-weight:700; padding:6px 14px; border-radius:99px; font-size:14px; box-shadow:0 6px 20px #ff7ab633; }
+  h1 { font-size:clamp(42px,7vw,76px); font-weight:900; line-height:1.1; margin:18px 0 12px; }
+  h1 span { background:linear-gradient(90deg,var(--pink),var(--violet)); -webkit-background-clip:text; background-clip:text; color:transparent; }
+  .lead { font-size:20px; color:var(--muted); max-width:540px; }
+  .btns { display:flex; flex-wrap:wrap; gap:12px; margin-top:28px; }
+  .btn { display:inline-flex; align-items:center; gap:10px; padding:14px 22px; border-radius:99px; font-weight:700; font-size:17px; transition:transform .15s, box-shadow .15s; }
+  .btn:hover { transform:translateY(-2px); }
+  .btn.main { color:#fff; background:linear-gradient(90deg,var(--pink),var(--violet)); box-shadow:0 10px 26px #ff5fa855; }
+  .btn.alt { background:#fff; box-shadow:0 8px 22px #8f6bff22; }
+  .small { margin-top:12px; font-size:14px; color:var(--muted); }
+  .small a { text-decoration:underline; }
+  .phone { justify-self:center; width:260px; height:260px; border-radius:64px; background:#fff; display:grid; place-items:center;
+    box-shadow:0 30px 60px #8f6bff33; animation:float 5s ease-in-out infinite; }
+  .phone img { width:200px; height:200px; border-radius:48px; }
+  @keyframes float { 50% { transform:translateY(-14px) rotate(-3deg); } }
+  section { padding:70px 0; }
+  h2 { font-size:34px; font-weight:900; margin-bottom:8px; text-align:center; }
+  .sub { text-align:center; color:var(--muted); margin-bottom:36px; }
+  .grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(230px,1fr)); gap:16px; }
+  .card { background:#fff; border-radius:26px; padding:22px; box-shadow:0 10px 30px #ff7ab61a; border:2px solid #fff; }
+  .card .ic { font-size:30px; }
+  .card h3 { font-size:19px; margin:8px 0 4px; }
+  .card p { color:var(--muted); font-size:15px; }
+  .steps { display:grid; grid-template-columns:repeat(auto-fit,minmax(300px,1fr)); gap:16px; }
+  .steps ol { padding-right:20px; color:var(--muted); }
+  .steps li { margin:6px 0; }
+  .steps h3 { margin-bottom:10px; }
+  footer { text-align:center; padding:40px 20px; color:var(--muted); font-size:14px; }
+  @media (max-width:760px) { .hero { grid-template-columns:1fr; text-align:center; } .lead { margin:0 auto; } .btns { justify-content:center; } .phone { width:200px; height:200px; } .phone img { width:150px; height:150px; } }
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap hero">
+    <div>
+      <span class="badge">✨ مجاني · بالعربية · بلا إعلانات</span>
+      <h1>تعلّم الإنجليزية<br>مع <span>مدى</span></h1>
+      <p class="lead">مدرّس ذكي اسمه سُهيل يكلّمك ويصحّح لك، وأفلام قصيرة بترجمة عربية، ومواقف من الحياة، وتحضير كامل للآيلتس، من أول حرف حتى C2.</p>
+      <div class="btns">
+        <a class="btn main" href="https://github.com/engbakrmaher-alt/mada-app/releases/latest/download/mada-android-arm64.apk">📱 تنزيل لأندرويد</a>
+        <a class="btn alt" href="https://github.com/engbakrmaher-alt/mada-app/releases/latest/download/mada-windows.zip">💻 تنزيل لويندوز</a>
+        <a class="btn alt" href="app/">🌐 افتحه في المتصفح</a>
+      </div>
+      <p class="small">هاتف قديم؟ <a href="https://github.com/engbakrmaher-alt/mada-app/releases/latest/download/mada-android.apk">النسخة الشاملة</a> · آيفون؟ استخدم نسخة المتصفح.</p>
+    </div>
+    <div class="phone"><img src="icon.png" alt="أيقونة مدى"></div>
+  </div>
+</header>
+
+<section>
+  <div class="wrap">
+    <h2>كل ما تحتاجه في تطبيق واحد</h2>
+    <p class="sub">مصمَّم للمتعلّم العربي: الشرح بالفصحى، والتدريب بالإنجليزية.</p>
+    <div class="grid">
+      <div class="card"><div class="ic">📞</div><h3>مكالمة مع سُهيل</h3><p>تتكلّم ويردّ عليك بصوته فورًا، كأنك في مكالمة حقيقية.</p></div>
+      <div class="card"><div class="ic">✈️</div><h3>مواقف من الحياة</h3><p>المطار والمطعم ومقابلة العمل والطبيب، ثم تقييم لأدائك.</p></div>
+      <div class="card"><div class="ic">🎬</div><h3>أفلام قصيرة</h3><p>١٧ فيلمًا بترجمة عربية ووقفات أسئلة ومفردات.</p></div>
+      <div class="card"><div class="ic">🎯</div><h3>تحضير الآيلتس</h3><p>محاكاة كاملة وخطة يومية حتى موعد امتحانك.</p></div>
+      <div class="card"><div class="ic">🗣️</div><h3>تصحيح النطق</h3><p>يلوّن لك الأصوات التي تحتاج تحسينًا حرفًا حرفًا.</p></div>
+      <div class="card"><div class="ic">✍️</div><h3>اكتب بخطّ يدك</h3><p>اكتب على الشاشة، فيقرأ سُهيل خطّك ويصحّحه.</p></div>
+      <div class="card"><div class="ic">👩‍🏫</div><h3>للمعلّمين والأهل</h3><p>فصول وواجبات وتقارير PDF ومتابعة أسبوعية.</p></div>
+      <div class="card"><div class="ic">🌳</div><h3>شجرتك تكبر</h3><p>كل يوم تتعلّم فيه تكبر شجرتك، مع تحديات وشارات شهرية.</p></div>
+    </div>
+  </div>
+</section>
+
+<section style="background:#fff">
+  <div class="wrap">
+    <h2>طريقة التثبيت</h2>
+    <p class="sub">دقيقة واحدة فقط.</p>
+    <div class="steps">
+      <div class="card">
+        <h3>📱 أندرويد</h3>
+        <ol>
+          <li>اضغط «تنزيل لأندرويد» من هاتفك.</li>
+          <li>افتح الملف بعد اكتمال التنزيل.</li>
+          <li>إن طُلب «السماح بالتثبيت من هذا المصدر» فوافق.</li>
+          <li>اضغط «تثبيت»، ثم «فتح».</li>
+        </ol>
+      </div>
+      <div class="card">
+        <h3>💻 ويندوز</h3>
+        <ol>
+          <li>نزّل الملف وفكّه في مجلد ثابت (مثل D:\Mada).</li>
+          <li>افتح lisan.exe.</li>
+          <li>إن ظهرت «Windows protected your PC» فاضغط More info ثم Run anyway.</li>
+        </ol>
+      </div>
+      <div class="card">
+        <h3>🔄 التحديثات</h3>
+        <ol>
+          <li>التطبيق يتحقق من التحديثات وحده.</li>
+          <li>عند صدور إصدار جديد تظهر نافذة «إصدار جديد».</li>
+          <li>اضغط «حدّث الآن»، وهذا كل شيء.</li>
+        </ol>
+      </div>
+    </div>
+  </div>
+</section>
+
+<footer>
+  مدى © ٢٠٢٦ · الأفلام من <a href="https://studio.blender.org" style="text-decoration:underline">Blender Studio</a> (CC BY) ·
+  <a href="https://github.com/engbakrmaher-alt/mada-app/releases" style="text-decoration:underline">كل الإصدارات</a>
+</footer>
+</body>
+</html>

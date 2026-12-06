@@ -1,3 +1,7 @@
+import 'screens/call.dart';
+import 'screens/handwrite.dart';
+import 'screens/ielts_plan.dart';
+import 'prompts.dart' show Scenario;
 import 'package:flutter/material.dart';
 
 import 'characters.dart';
@@ -61,6 +65,9 @@ List<(String, List<Section>)> learnParts(BuildContext context) {
       _s(context, 'art:sounds', 'الأصوات', Icons.record_voice_over_rounded, MC.teal, const SoundsScreen()),
       _s(context, 'art:integrated', 'مهام متكاملة', Icons.hub_rounded, MC.deep, const IntegratedScreen()),
       _s(context, Img.account, 'إنجليزية العمل', Icons.business_center_rounded, MC.goldDeep, const ProfessionalScreen()),
+      _s(context, 'art:call', 'مكالمة سُهيل', Icons.call_rounded, const Color(0xFF22B07D), const CallScreen(scenario: Scenario('free', 'مكالمة سُهيل', 'a free, friendly phone call about anything the learner wants; ask them what they want to talk about and follow their lead', "Hi! It's Suhail. I'm so happy you called. How's your day going?"))),
+      _s(context, 'art:life', 'مواقف الحياة', Icons.flight_takeoff_rounded, const Color(0xFF3D7BFF), const LifeScenariosScreen()),
+      _s(context, 'art:handwrite', 'الكتابة باليد', Icons.draw_rounded, const Color(0xFFB04BE0), const HandwriteScreen()),
     ]),
     ('اللغة', [
       _s(context, Img.grammar, 'القواعد', Icons.account_tree_rounded, MC.teal, const GrammarScreen()),
@@ -77,6 +84,7 @@ List<(String, List<Section>)> learnParts(BuildContext context) {
       _s(context, Img.ielts, 'الآيلتس', Icons.workspace_premium_rounded, MC.goldDeep, const IeltsHub()),
       _s(context, 'art:examsim', 'محاكاة الامتحانات', Icons.school_rounded, MC.violet, const ExamPickHub()),
       _s(context, Img.placement, 'الاختبارات', Icons.fact_check_rounded, MC.coral, const TestsScreen()),
+      _s(context, 'art:ieltsplan', 'خطة الآيلتس', Icons.flag_rounded, const Color(0xFFE5484D), const IeltsPlanScreen()),
       _s(context, 'art:testmaker', 'صانع الاختبارات', Icons.assignment_rounded, MC.teal, const TestMakerScreen()),
     ]),
     ('الألعاب والمجتمع', [
