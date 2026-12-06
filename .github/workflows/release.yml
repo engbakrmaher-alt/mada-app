@@ -1,9 +1,12 @@
-# يبني نسخة ويندوز وأندرويد وينشرها إصدارًا على GitHub عند رفع وسم مثل v0.15.0
-# بعدها يظهر التحديث فورًا لكل من يستخدم التطبيق (زر «تحقّق من التحديثات»).
+# يبني نسخة ويندوز وأندرويد وينشرها إصدارًا على GitHub تلقائيًا
+# كلما تغيّر رقم الإصدار في pubspec.yaml على main (أو عند رفع وسم مثل v0.17.0).
+# بعدها يظهر التحديث فورًا لكل من يستخدم التطبيق (زر «حدّث الآن»).
 name: release
 
 on:
   push:
+    branches: [main]
+    paths: ['pubspec.yaml']
     tags: ['v*']
   workflow_dispatch:
 
@@ -11,7 +14,30 @@ permissions:
   contents: write
 
 jobs:
+  version:
+    runs-on: ubuntu-latest
+    outputs:
+      tag: ${{ steps.v.outputs.tag }}
+      go: ${{ steps.v.outputs.go }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - id: v
+        run: |
+          if [[ "$GITHUB_REF" == refs/tags/* ]]; then
+            echo "tag=$GITHUB_REF_NAME" >> "$GITHUB_OUTPUT"; echo "go=true" >> "$GITHUB_OUTPUT"; exit 0
+          fi
+          V=$(grep -E '^version:' pubspec.yaml | sed -E 's/version:[[:space:]]*([^+[:space:]]+).*/\1/')
+          if git ls-remote --exit-code --tags origin "refs/tags/v$V" >/dev/null; then
+            echo "v$V already released"; echo "go=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "tag=v$V" >> "$GITHUB_OUTPUT"; echo "go=true" >> "$GITHUB_OUTPUT"
+          fi
+
   windows:
+    needs: version
+    if: needs.version.outputs.go == 'true'
     runs-on: windows-latest
     steps:
       - uses: actions/checkout@v4
@@ -35,6 +61,8 @@ jobs:
           path: mada-windows.zip
 
   android:
+    needs: version
+    if: needs.version.outputs.go == 'true'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -85,7 +113,7 @@ jobs:
             mada-android.aab
 
   publish:
-    needs: [windows, android]
+    needs: [version, windows, android]
     runs-on: ubuntu-latest
     steps:
       - uses: actions/download-artifact@v4
@@ -101,6 +129,8 @@ jobs:
             mada-android-arm32.apk
             mada-android-x64.apk
             mada-android.aab
+          tag_name: ${{ needs.version.outputs.tag }}
+          target_commitish: ${{ github.sha }}
           generate_release_notes: true
-          prerelease: ${{ contains(github.ref_name, '-') }}
-          make_latest: ${{ !contains(github.ref_name, '-') }}
+          prerelease: ${{ contains(needs.version.outputs.tag, '-') }}
+          make_latest: ${{ !contains(needs.version.outputs.tag, '-') }}
