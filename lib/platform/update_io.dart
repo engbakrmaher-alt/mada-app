@@ -38,14 +38,14 @@ Future<String?> installUpdate(String url, void Function(double) onProgress) asyn
     if (Platform.isWindows) {
       final zip = await _download(url, 'mada_update.zip', onProgress);
       final appDir = File(Platform.resolvedExecutable).parent.path;
-      final exe = Platform.resolvedExecutable;
+      final exe = '$appDir\\Mada.exe';
       final bat = File('${zip.parent.path}\\mada_update.bat');
       // ينتظر إغلاق التطبيق، ثم يفكّ الملفات الجديدة فوق القديمة، ثم يعيد تشغيله
       await bat.writeAsString('@echo off\r\n'
           ':wait\r\n'
           'tasklist /FI "PID eq $pid" 2>nul | find "$pid" >nul && (timeout /t 1 /nobreak >nul & goto wait)\r\n'
           'powershell -NoProfile -ExecutionPolicy Bypass -Command "Expand-Archive -Force -LiteralPath \'${zip.path}\' -DestinationPath \'$appDir\'"\r\n'
-          'start "" "$exe"\r\n'
+          'if exist "$exe" (start "" "$exe") else (start "" "${Platform.resolvedExecutable}")\r\n'
           'del "%~f0"\r\n');
       await Process.start('cmd', ['/c', bat.path], mode: ProcessStartMode.detached, runInShell: false);
       exit(0);
@@ -60,4 +60,28 @@ Future<String?> installUpdate(String url, void Function(double) onProgress) asyn
   } catch (e) {
     return '$e';
   }
+}
+
+/// ويندوز: الانتقال من lisan.exe إلى Mada.exe.
+/// إن شُغّل التطبيق باسمه القديم وكان Mada.exe بجواره، نفتح الجديد ونغلق القديم؛
+/// وإن شُغّل باسمه الجديد نحذف النسخة القديمة بعد قليل.
+Future<void> windowsExeMigration() async {
+  if (!Platform.isWindows) return;
+  try {
+    final me = File(Platform.resolvedExecutable);
+    final dir = me.parent.path;
+    final name = me.uri.pathSegments.last.toLowerCase();
+    final mada = File('$dir\\Mada.exe'), old = File('$dir\\lisan.exe');
+    if (name == 'lisan.exe' && mada.existsSync()) {
+      await Process.start(mada.path, const [], mode: ProcessStartMode.detached);
+      exit(0);
+    }
+    if (name == 'mada.exe' && old.existsSync()) {
+      Future.delayed(const Duration(seconds: 5), () {
+        try {
+          old.deleteSync();
+        } catch (_) {}
+      });
+    }
+  } catch (_) {}
 }

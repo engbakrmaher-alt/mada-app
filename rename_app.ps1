@@ -43,4 +43,21 @@ if (Test-Path $c) {
   [IO.File]::WriteAllText((Resolve-Path $c), $t, $utf8)
   Write-Host 'Windows: OK'
 }
+# اسم ملف التشغيل على ويندوز: Mada.exe بدل lisan.exe
+# (لا نغيّر ProductName حتى يبقى مجلد بيانات التطبيق والأفلام المحفوظة كما هو)
+$cm = 'windows/CMakeLists.txt'
+if (Test-Path $cm) {
+  $t = [IO.File]::ReadAllText($cm)
+  $t = $t.Replace('set(BINARY_NAME "lisan")', 'set(BINARY_NAME "Mada")')
+  [IO.File]::WriteAllText((Resolve-Path $cm), $t, $utf8)
+}
+$rc = 'windows/runner/Runner.rc'
+if (Test-Path $rc) {
+  $t = [IO.File]::ReadAllText($rc)
+  $t = $t.Replace('VALUE "FileDescription", "lisan"', 'VALUE "FileDescription", "Mada"')
+  $t = $t.Replace('VALUE "InternalName", "lisan"', 'VALUE "InternalName", "Mada"')
+  $t = $t.Replace('VALUE "OriginalFilename", "lisan.exe"', 'VALUE "OriginalFilename", "Mada.exe"')
+  [IO.File]::WriteAllText((Resolve-Path $rc), $t, $utf8)
+  Write-Host 'Windows exe: Mada.exe'
+}
 Write-Host 'Done: the app is now called Mada'

@@ -54,7 +54,11 @@ jobs:
       - run: flutter build windows --release
       - name: Zip
         shell: pwsh
-        run: Compress-Archive -Path build\windows\x64\runner\Release\* -DestinationPath mada-windows.zip
+        run: |
+          # نسخة باسم lisan.exe للإصدارات القديمة التي تعيد تشغيل هذا الاسم بعد التحديث
+          # (التطبيق يحذفها وحده ويعمل باسم Mada.exe)
+          Copy-Item build\windows\x64\runner\Release\Mada.exe build\windows\x64\runner\Release\lisan.exe
+          Compress-Archive -Path build\windows\x64\runner\Release\* -DestinationPath mada-windows.zip
       - uses: actions/upload-artifact@v4
         with:
           name: windows

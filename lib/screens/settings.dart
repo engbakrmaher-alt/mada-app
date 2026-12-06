@@ -530,7 +530,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
     ];
     final wide = MediaQuery.sizeOf(context).width >= 980;
     final footer = [
-      Center(child: Muted('مدى · Mada  — الإصدار 0.5', size: 12)),
+      Center(child: Muted('مدى · Mada  — الإصدار $appVersion', size: 12)),
       const SizedBox(height: 14),
       GradientButton(label: 'حفظ الإعدادات', icon: Icons.check_rounded, height: 56, onPressed: save),
     ];

@@ -16,7 +16,7 @@ import 'widgets.dart';
 // 🔄 التحديث من GitHub: كل إصدار جديد ترفعه (وسم v*) يُبنى تلقائيًا
 // ويظهر هنا فورًا. غيّر رقم الإصدار هنا وفي pubspec.yaml معًا.
 // =====================================================================
-const appVersion = '0.17.0';
+const appVersion = '0.18.0';
 const updateRepo = 'engbakrmaher-alt/mada-app';
 
 class UpdateInfo {
@@ -65,6 +65,9 @@ List<String> wantedAssets(String platform, String dartVersion) {
   }
   return const [];
 }
+
+/// تُستدعى عند بدء التشغيل (ويندوز: الانتقال إلى Mada.exe)
+Future<void> startupMigration() => windowsExeMigration();
 
 class Updater {
   static UpdateInfo? latest;
