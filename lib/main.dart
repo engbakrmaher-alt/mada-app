@@ -173,8 +173,8 @@ class _HomeShellState extends State<HomeShell> with WidgetsBindingObserver {
     var tick = 0;
     _minutes = Timer.periodic(const Duration(minutes: 1), (_) {
       if (_visible && mounted && AppScope.read(context).profile != null) AppScope.read(context).addMinutes(1);
-      // مزامنة تلقائية كل ٣ دقائق (تعمل دون إنترنت وتنتظر الاتصال)
-      if (++tick % 3 == 0 && mounted && Cloud.signedIn) Cloud.sync(AppScope.read(context));
+      // مزامنة تلقائية كل ١٠ دقائق والتطبيق ظاهر (توفيرًا لحصة Supabase)
+      if (++tick % 10 == 0 && _visible && mounted && Cloud.signedIn) Cloud.sync(AppScope.read(context));
     });
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (mounted && Cloud.signedIn) Cloud.sync(AppScope.read(context));

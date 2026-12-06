@@ -141,11 +141,15 @@ class Cloud {
     _busy = true;
     try {
       final (at, dirty) = await _meta(s);
-      final row = await db.from('user_state').select('updated_at, data').eq('user_id', uid).maybeSingle();
+      // توفير الاستهلاك: نقرأ التاريخ فقط، ولا ننزّل البيانات كاملة إلا إذا كانت أحدث
+      var row = await db.from('user_state').select('updated_at').eq('user_id', uid).maybeSingle();
       final remoteAt = row == null ? '' : '${row['updated_at']}';
       final remoteNewer = remoteAt.isNotEmpty && (at.isEmpty || DateTime.parse(remoteAt).isAfter(DateTime.parse(at)));
-      if (remoteNewer && (!dirty || (interactive && _xpOf(row!['data']) > s.xp))) {
-        final ok = s.importData(jsonEncode(row!['data']));
+      if (remoteNewer && (!dirty || interactive)) {
+        row = await db.from('user_state').select('updated_at, data').eq('user_id', uid).maybeSingle();
+      }
+      if (remoteNewer && row != null && row['data'] != null && (!dirty || (interactive && _xpOf(row['data']) > s.xp))) {
+        final ok = s.importData(jsonEncode(row['data']));
         await _setMeta(s, remoteAt, false);
         await pushSummary(s);
         return ok ? 'جُلبت بياناتك من حسابك ✓' : 'تعذّر قراءة بيانات الحساب';
