@@ -37,7 +37,8 @@ bool isNewer(String a, String b) {
     return (core, dash < 0 ? null : s.substring(dash + 1));
   }
 
-  final (x, xp) = p(a), (y, yp) = p(b);
+  final (x, xp) = p(a);
+  final (y, yp) = p(b);
   for (var i = 0; i < 3; i++) {
     if (x[i] != y[i]) return x[i] > y[i];
   }
