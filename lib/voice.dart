@@ -86,7 +86,48 @@ class Voice {
     } catch (_) {}
   }
 
+  /// نطق بلهجة محدّدة (en-US / en-GB / en-AU / en-IN) ثم العودة للهجة المختارة
+  Future<void> sayAccent(String text, String accent) async {
+    if (text.trim().isEmpty) return;
+    if (useNativeVoice) {
+      await nativeSay(text, _speed, false, accent);
+      return;
+    }
+    try {
+      await _tts.setLanguage(accent);
+      await _tts.awaitSpeakCompletion(true);
+      await _tts.setSpeechRate(_normalRate);
+      await _tts.setPitch(pitch);
+      await _tts.stop();
+      await _tts.speak(text);
+    } catch (_) {}
+    _ttsReady = false; // يعيد اللهجة الأصلية في النطق التالي
+  }
+
+  bool _stopDialogue = false;
+
+  /// نطق حوار بأسطر «Name: text»، ولكل شخصية نبرة مختلفة
+  Future<void> sayDialogue(String text, {double rate = 1.0}) async {
+    _stopDialogue = false;
+    final tones = <String, double>{};
+    const pal = [1.0, 1.35, 0.8, 1.18, 0.92];
+    for (final raw in text.split('\n')) {
+      if (_stopDialogue) break;
+      final line = raw.trim();
+      if (line.isEmpty) continue;
+      final m = RegExp(r'^([A-Z][A-Za-z .]{0,20}):\s*(.+)$').firstMatch(line);
+      if (m == null) {
+        await sayWith(line, rate: rate);
+      } else {
+        final tone = tones.putIfAbsent(m.group(1)!, () => pal[tones.length % pal.length]);
+        await sayWith(m.group(2)!, rate: rate, tone: tone);
+      }
+      await Future.delayed(const Duration(milliseconds: 250));
+    }
+  }
+
   Future<void> stopSpeaking() async {
+    _stopDialogue = true;
     if (useNativeVoice) {
       nativeStop();
       return;

@@ -5,6 +5,7 @@ import 'package:image_picker/image_picker.dart';
 
 import '../ai.dart';
 import '../labs.dart';
+import '../noise.dart';
 import '../state.dart';
 import '../theme.dart';
 import '../voice.dart';
@@ -13,6 +14,8 @@ import 'audio_labs.dart';
 import 'story_labs.dart';
 import 'quick_plan.dart';
 import 'shop.dart';
+import 'listen_speak.dart';
+import 'theater.dart';
 
 // =====================================================================
 // 🧪 مختبرات مدى: المعرض + الشاشة الموحّدة لكل مختبر
@@ -31,6 +34,14 @@ List<(String, String, String, Color, Widget Function())> specialTools() => [
       ('الكتابة والقواعد', '✍️', 'قصة نكتبها معًا', const Color(0xFF2EC4A6), () => const CoStoryScreen()),
       ('الكتابة والقواعد', '📔', 'مذكراتي بالإنجليزية', const Color(0xFFFF8A3D), () => const JournalScreen()),
       ('الكتابة والقواعد', '📖', 'رحلة سُهيل (قصة بفصول)', const Color(0xFF4FA3FF), () => const SagaScreen()),
+      ('القراءة والاستماع', '🌍', 'اللهجات الأربع', const Color(0xFF2A6BD8), () => const AccentsScreen()),
+      ('القراءة والاستماع', '☕', 'الاستماع وسط الضوضاء', const Color(0xFF8B5E3C), () => const NoisyListeningScreen()),
+      ('القراءة والاستماع', '💡', 'الفكرة في جملة', const Color(0xFF14A37F), () => const GistScreen()),
+      ('القراءة والاستماع', '🔢', 'كم كلمة سمعت؟', const Color(0xFFD97706), () => const WordCountScreen()),
+      ('المحادثة والنطق', '⚡', 'ردّ في ٥ ثوانٍ', const Color(0xFFE5484D), () => const QuickReplyScreen()),
+      for (final t in speakTasks) ('المحادثة والنطق', t.emoji, t.title, t.color, () => SpeakTaskScreen(task: t)),
+      ('المحادثة والنطق', '📈', 'قارن نفسك بنفسك', const Color(0xFF22B07D), () => const SelfCompareScreen()),
+      ('المحادثة والنطق', '🎭', 'مسرح مدى', const Color(0xFF6A3FD8), () => const TheaterHub()),
       ('سريع', '⏳', 'عندي دقائق قليلة', const Color(0xFFE5484D), () => const QuickPlanScreen()),
       ('سريع', '🛍️', 'متجر النقاط', const Color(0xFFB04BE0), () => const ShopScreen()),
     ];
@@ -108,13 +119,37 @@ class _LabScreenState extends State<LabScreen> {
   String err = '';
   Map? res;
   final picks = <int, int>{};
+  // وضع الاستماع
+  final notes = TextEditingController();
+  late double rate = widget.lab.rate;
+  bool showQs = false, reveal = false, noise = false, playing = false;
+  double noiseVol = 0.25;
+  int plays = 0;
+
+  Future<void> _listen(String text) async {
+    if (playing) {
+      await Voice.I.stopSpeaking();
+      setState(() => playing = false);
+      return;
+    }
+    setState(() {
+      playing = true;
+      plays++;
+    });
+    if (noise) await NoiseBox.I.start(noiseVol);
+    await Voice.I.sayDialogue(text, rate: rate);
+    await NoiseBox.I.stop();
+    if (mounted) setState(() => playing = false);
+  }
 
   @override
   void dispose() {
     for (final c in ctrls.values) {
       c.dispose();
     }
+    notes.dispose();
     Voice.I.stopSpeaking();
+    NoiseBox.I.stop();
     super.dispose();
   }
 
@@ -150,6 +185,10 @@ class _LabScreenState extends State<LabScreen> {
       err = '';
       res = null;
       picks.clear();
+      showQs = false;
+      reveal = false;
+      plays = 0;
+      notes.clear();
     });
     try {
       final values = {for (final e in ctrls.entries) e.key: e.value.text.trim()};
@@ -236,6 +275,54 @@ class _LabScreenState extends State<LabScreen> {
     ]);
   }
 
+  Widget _listenPanel(String text) => Panel(
+        child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+          const Tx('🎧 النص مخفي: استمع جيدًا، ودوّن ما تحتاجه، ثم أجب.', style: TextStyle(fontWeight: FontWeight.w800)),
+          const SizedBox(height: 10),
+          FilledButton.icon(
+            style: FilledButton.styleFrom(minimumSize: const Size.fromHeight(52)),
+            onPressed: () => _listen(text),
+            icon: Icon(playing ? Icons.stop_rounded : Icons.play_arrow_rounded),
+            label: Tx(playing ? 'أوقف' : (plays == 0 ? 'استمع' : 'استمع مرة أخرى ($plays)')),
+          ),
+          const SizedBox(height: 8),
+          Wrap(spacing: 6, runSpacing: 6, crossAxisAlignment: WrapCrossAlignment.center, children: [
+            const Tx('السرعة:'),
+            for (final v in const [0.8, 1.0, 1.2, 1.4])
+              ChoiceChip(label: Text('×$v'), selected: rate == v, onSelected: (_) => setState(() => rate = v)),
+          ]),
+          SwitchListTile(
+            contentPadding: EdgeInsets.zero,
+            value: noise,
+            onChanged: (v) => setState(() => noise = v),
+            title: const Tx('ضجيج في الخلفية (كافيه)'),
+          ),
+          if (noise)
+            Slider(
+              value: noiseVol,
+              min: 0.05,
+              max: 0.8,
+              label: '${(noiseVol * 100).round()}%',
+              divisions: 15,
+              onChanged: (v) {
+                setState(() => noiseVol = v);
+                NoiseBox.I.volume(v);
+              },
+            ),
+          TextField(
+            controller: notes,
+            minLines: 2,
+            maxLines: 8,
+            textDirection: TextDirection.ltr,
+            decoration: InputDecoration(labelText: tr('ملاحظاتك أثناء الاستماع'), border: const OutlineInputBorder()),
+          ),
+          if (!showQs) ...[
+            const SizedBox(height: 8),
+            GradientButton(label: 'انتهيت، أرني الأسئلة', icon: Icons.quiz_rounded, onPressed: plays == 0 ? null : () => setState(() => showQs = true)),
+          ],
+        ]),
+      );
+
   List<Widget> _result(Map r) {
     final items = (r['items'] as List? ?? const []).whereType<Map>().toList();
     final qs = (r['questions'] as List? ?? const []).whereType<Map>().toList();
@@ -244,7 +331,11 @@ class _LabScreenState extends State<LabScreen> {
       const SizedBox(height: 12),
       if ('${r['title'] ?? ''}'.isNotEmpty) En('${r['title']}', style: display(20)),
       if ('${r['intro_ar'] ?? ''}'.isNotEmpty) Padding(padding: const EdgeInsets.only(top: 6), child: Text('${r['intro_ar']}', style: const TextStyle(height: 1.6))),
-      if (text.isNotEmpty) ...[
+      if (text.isNotEmpty && widget.lab.listen) ...[
+        const SizedBox(height: 10),
+        _listenPanel(text),
+      ],
+      if (text.isNotEmpty && (!widget.lab.listen || reveal)) ...[
         const SizedBox(height: 10),
         Panel(
           child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
@@ -281,7 +372,7 @@ class _LabScreenState extends State<LabScreen> {
             ),
           ),
       ],
-      if (qs.isNotEmpty) ...[
+      if (qs.isNotEmpty && (!widget.lab.listen || showQs)) ...[
         const SizedBox(height: 10),
         for (final (i, q) in qs.indexed)
           Panel(
@@ -316,6 +407,12 @@ class _LabScreenState extends State<LabScreen> {
             ]),
           ),
       ],
+      if (widget.lab.listen && showQs && !reveal)
+        OutlinedButton.icon(
+          onPressed: () => setState(() => reveal = true),
+          icon: const Icon(Icons.visibility_rounded),
+          label: const Tx('أظهر النص المسموع'),
+        ),
       if ('${r['tip_ar'] ?? ''}'.isNotEmpty) Panel(color: MC.goldPale, padding: const EdgeInsets.all(12), child: Text('💡 ${r['tip_ar']}')),
     ];
   }

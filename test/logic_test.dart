@@ -1,6 +1,9 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lisan/diff.dart';
 import 'package:lisan/extras.dart';
+import 'package:lisan/speech_log.dart';
+import 'package:lisan/theater_data.dart';
+import 'package:lisan/screens/theater.dart' show maskLine, actorTitle;
 import 'package:lisan/screens/audio_labs.dart';
 import 'package:lisan/screens/teacher_tools.dart' show classSkillAverages;
 import 'package:lisan/motivation.dart';
@@ -200,6 +203,43 @@ void main() {
       expect(avg['read'], 70);
       expect(avg['write'], 45);
       expect(weak, 'write');
+    });
+  });
+
+  group('الإصدار 0.20', () {
+    test('عدد الكلمات المسموعة (الاختصار كلمة واحدة)', () {
+      expect(spokenWordCount("I don't know, really."), 4);
+    });
+
+    test('مقارنة الكلام: البداية مقابل الآن', () {
+      final d = DateTime(2026, 12, 1);
+      final list = [
+        SpeechEntry(d, 60, 5, 50, null, 'fluency', ''),
+        SpeechEntry(d, 120, 1, 100, null, 'fluency', ''),
+      ];
+      final c = compareSpeech(list)!;
+      expect(c.wpmFrom, 60);
+      expect(c.wpmTo, 120);
+      expect(c.fillTo < c.fillFrom, isTrue);
+      expect(compareSpeech(list.take(1).toList()), isNull);
+    });
+
+    test('إخفاء السطور والألقاب', () {
+      expect(maskLine('Hello there friend', 0, 1), 'Hello there friend');
+      expect(maskLine('Hello there friend', 3, 1), '( … )');
+      expect(maskLine('Hello there friend', 2, 1), isNot('Hello there friend'));
+      expect(actorTitle(5), contains('ممثل مدى'));
+    });
+
+    test('السكريبتات: أدوار صحيحة وحفظ واسترجاع', () {
+      for (final s in builtInScripts) {
+        expect(s.roles.length, greaterThanOrEqualTo(2), reason: s.id);
+        expect(s.roles.contains('_'), isFalse);
+      }
+      final s = builtInScripts.first;
+      final back = Script.fromJson(s.toJson());
+      expect(back.lines.length, s.lines.length);
+      expect(back.roles, s.roles);
     });
   });
 }

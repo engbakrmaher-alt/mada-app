@@ -1,3 +1,4 @@
+import 'screens/theater.dart';
 import 'screens/labs.dart';
 import 'screens/call.dart';
 import 'screens/handwrite.dart';
@@ -62,6 +63,7 @@ List<(String, List<Section>)> learnParts(BuildContext context) {
     ('المهارات', [
       _s(context, Img.speak, 'المحادثة', Icons.mic_rounded, MC.teal, const SpeakScreen()),
       _s(context, Img.listen, 'الاستماع', Icons.headphones_rounded, MC.deep, const ListenScreen()),
+      _s(context, 'art:theater', 'مسرح مدى', Icons.theater_comedy_rounded, MC.violet, const TheaterHub()),
       _s(context, Img.writing, 'الكتابة', Icons.edit_rounded, MC.goldDeep, const WriteScreen()),
       _s(context, Img.pronounce, 'النطق', Icons.graphic_eq_rounded, MC.violet, const PronounceScreen()),
       _s(context, 'art:sounds', 'الأصوات', Icons.record_voice_over_rounded, MC.teal, const SoundsScreen()),

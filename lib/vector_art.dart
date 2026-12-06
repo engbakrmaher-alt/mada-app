@@ -68,6 +68,7 @@ final Map<String, VScene> vscenes = {
   'learn': const VScene([Color(0xFFFFE3F1), Color(0xFFDDEBFF)], Icons.school_rounded, Color(0xFF7C5CFF), 'float', 'path'),
   'labs': const VScene([Color(0xFFE0FFF6), Color(0xFFF3E3FF)], Icons.science_rounded, Color(0xFF0FA39A), 'bounce', 'sparkles',
       orbit: [Icons.auto_awesome_rounded, Icons.translate_rounded, Icons.lightbulb_rounded]),
+  'theater': const VScene([Color(0xFFF1E4FF), Color(0xFFFFE0EC)], Icons.theater_comedy_rounded, Color(0xFF6A3FD8), 'swing', 'confetti'),
   'account': const VScene([Color(0xFFE9E3FF), Color(0xFFFFE9DC)], Icons.emoji_events_rounded, Color(0xFFFF9F1C), 'swing', 'sparkles'),
   for (var i = 0; i < _levels.length; i++)
     'lvl$i': VScene([_lvlColors[i][0], _lvlColors[i][1]], null, _lvlColors[i][2], 'pulse', 'stairs', label: _levels[i], step: i),

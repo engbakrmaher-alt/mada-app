@@ -21,6 +21,8 @@ class Lab {
   final String choiceLabel;
   final bool image; // يحتاج صورة
   final int? wordTarget; // عدّاد كلمات (تحدي الخمسين)
+  final bool listen; // تمرين استماع: النص مخفي، ملاحظات، ثم الأسئلة
+  final double rate; // سرعة النطق الافتراضية لتمرين الاستماع
   final String Function(Map<String, String> v, String choice, String level, List<String> words) prompt;
   const Lab({
     required this.id,
@@ -34,6 +36,8 @@ class Lab {
     this.choiceLabel = '',
     this.image = false,
     this.wordTarget,
+    this.listen = false,
+    this.rate = 1.0,
   });
 }
 
@@ -242,5 +246,90 @@ ${c == 'Read and Select' ? 'Each question: "Is this a real English word?" with o
     color: const Color(0xFFFF6A1A),
     prompt: (v, c, l, w) => '''${_lvl(l)} Make a 2-minute micro-drill for a learner who gets distracted easily: 5 very short, fun questions (one line each), mixing vocabulary${w.isEmpty ? '' : ' (use some of: ${w.take(6).join(', ')})'} and grammar.
 Each explanation (why_ar) must be one short line. Add a motivating tip_ar. $_schema''',
+  ),
+
+  // ------------------------------------------------------------------ الاستماع (0.20)
+  Lab(
+    id: 'announce',
+    title: 'إعلانات المطار والقطار',
+    emoji: '📢',
+    group: 'القراءة والاستماع',
+    color: const Color(0xFF2E9BEA),
+    listen: true,
+    rate: 1.2,
+    choices: const ['المطار', 'محطة القطار', 'المترو', 'مركز تسوّق'],
+    choiceLabel: 'المكان',
+    prompt: (v, c, l, w) => '''${_lvl(l)} Write 3 realistic public announcements at a ${{'المطار': 'airport', 'محطة القطار': 'train station', 'المترو': 'metro station', 'مركز تسوّق': 'shopping mall'}[c] ?? 'airport'}.
+Each announcement 2–4 sentences with specific details: gate or platform numbers, times, flight/train numbers, delays, changes. Put them in text_en separated by new lines, each starting with "Announcer:".
+Write 5 questions that test catching the exact details (numbers, times, places). In items list 5 key announcement phrases with Arabic meanings. $_schema''',
+  ),
+  Lab(
+    id: 'voicemail',
+    title: 'رسائل البريد الصوتي',
+    emoji: '📞',
+    group: 'القراءة والاستماع',
+    color: const Color(0xFF22B07D),
+    listen: true,
+    prompt: (v, c, l, w) => '''${_lvl(l)} Write 3 short voicemail messages (from a doctor's office, a friend, a delivery company or a boss).
+Each one includes a caller name (spell unusual names letter by letter), a phone number said digit by digit, and a clear request with a time.
+Put them in text_en separated by new lines; start each with "Caller:". Write 6 questions: who called, the phone number, what they want, by when. $_schema''',
+  ),
+  Lab(
+    id: 'gapdialog',
+    title: 'الردّ الناقص في الحوار',
+    emoji: '🧩',
+    group: 'القراءة والاستماع',
+    color: const Color(0xFF8F6BFF),
+    listen: true,
+    prompt: (v, c, l, w) => '''${_lvl(l)} Write a natural everyday dialogue of 8–10 lines between Sara and Tom, one line per row in text_en as "Sara: ..." / "Tom: ...".
+Replace exactly 4 of Tom's lines with "Tom: (beep)". Write 4 questions, one per missing line, in order: "What is the best reply for gap 1?" with 4 options where only one fits the context and tone.
+Explain in why_ar why it fits. $_schema''',
+  ),
+  Lab(
+    id: 'connected',
+    title: 'الكلام المتّصل (wanna, gonna)',
+    emoji: '🔗',
+    group: 'القراءة والاستماع',
+    color: const Color(0xFFFF8A3D),
+    prompt: (v, c, l, w) => '''${_lvl(l)} Teach connected speech as native speakers really say it.
+In items give 10 reduced forms: en = "wanna = want to", ar = Arabic meaning, note_ar = how it sounds and when it is used (informal speech only, not in writing).
+Include: wanna, gonna, gotta, lemme, gimme, kinda, dunno, didja, whatcha, shoulda.
+In text_en write a casual dialogue (Sam: / Lina:) that uses them. Write 5 questions: "When you hear 'whatcha doing', the full form is…". $_schema''',
+  ),
+  Lab(
+    id: 'numbers',
+    title: 'الأرقام والتواريخ بسرعة',
+    emoji: '🔢',
+    group: 'القراءة والاستماع',
+    color: const Color(0xFFE5484D),
+    listen: true,
+    rate: 1.15,
+    prompt: (v, c, l, w) => '''${_lvl(l)} Write 8 short spoken sentences full of numbers: prices (\$14.50), phone numbers, years (1990 vs 19th), dates (the 13th of March), times (quarter to six), and tricky pairs (fifteen/fifty, thirteen/thirty).
+Put them in text_en, one per line. Write 8 questions asking for the exact number in each sentence, with confusing options. In tip_ar explain how stress differs in 15 vs 50. $_schema''',
+  ),
+  Lab(
+    id: 'lecture',
+    title: 'محاضرة قصيرة وتدوين',
+    emoji: '🎓',
+    group: 'القراءة والاستماع',
+    color: const Color(0xFF5B5BD6),
+    listen: true,
+    rate: 0.95,
+    inputs: const [LabInput('topic', 'موضوع المحاضرة (اختياري)', hint: 'النوم، الفضاء، التسويق…', optional: true, english: false)],
+    prompt: (v, c, l, w) => '''${_lvl(l)} Write a 3-minute university-style mini lecture (about 380 words) ${v['topic']?.isNotEmpty == true ? 'about ${v['topic']}' : 'on an interesting science or society topic'}.
+Use signposting (First, Another key point, In contrast, To sum up). Put it in text_en as plain paragraphs starting with "Professor:".
+Write 6 questions on main ideas and details that the learner must answer from their notes. In items list 6 signposting phrases with Arabic meanings.
+In tip_ar give a note-taking tip (abbreviations, arrows). $_schema''',
+  ),
+  // ------------------------------------------------------------------ المحادثة (0.20)
+  Lab(
+    id: 'stress',
+    title: 'الضغط يغيّر المعنى',
+    emoji: '🔊',
+    group: 'المحادثة والنطق',
+    color: const Color(0xFFE0569B),
+    prompt: (v, c, l, w) => '''${_lvl(l)} Teach sentence stress: the same sentence changes meaning depending on the stressed word.
+Use the sentence "I didn't say she stole my money" and one more short sentence. In items: en = the sentence with the stressed word in CAPITALS, ar = the hidden meaning in Arabic, note_ar = when you would say it.
+Write 5 questions: given a context in English, which stressed version fits? $_schema''',
   ),
 ];

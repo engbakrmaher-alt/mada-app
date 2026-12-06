@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 
 import '../characters.dart';
 import '../diff.dart';
+import '../speech_log.dart';
 import '../state.dart';
 import '../stories_data.dart' show builtInStories;
 import '../theme.dart';
@@ -639,6 +640,7 @@ class _FluencyScreenState extends State<FluencyScreen> {
       res = r;
     });
     if (text.split(' ').length > 10) AppScope.read(context).logSkill('speak', (r.$1 / 1.4).clamp(0, 100).round(), 'fluency');
+    SpeechLog.add(SpeechEntry(DateTime.now(), r.$1, r.$2, text.split(' ').length, null, 'fluency', text.length > 240 ? text.substring(0, 240) : text));
   }
 
   @override
