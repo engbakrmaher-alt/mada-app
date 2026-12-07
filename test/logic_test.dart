@@ -1,6 +1,13 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lisan/diff.dart';
 import 'package:lisan/extras.dart';
+import 'package:lisan/world_data.dart';
+import 'package:lisan/screens/world.dart' show cityVisible, nextDifficulty, WorldStore;
+import 'package:lisan/screens/explorer.dart' show makeRoute;
+import 'package:lisan/screens/career_sim.dart' show applyEffects;
+import 'package:lisan/screens/characters_world.dart' show friendship;
+import 'package:lisan/screens/insights.dart' show weeksToNext, readiness, SkillMapScreen;
+import 'dart:math' as math;
 import 'package:lisan/speech_log.dart';
 import 'package:lisan/theater_data.dart';
 import 'package:lisan/screens/theater.dart' show maskLine, actorTitle;
@@ -240,6 +247,66 @@ void main() {
       final back = Script.fromJson(s.toJson());
       expect(back.lines.length, s.lines.length);
       expect(back.roles, s.roles);
+    });
+  });
+
+  group('الإصدار 0.21', () {
+    test('العوالم: معرّفات فريدة ومواضع صحيحة', () {
+      expect(zones.map((z) => z.id).toSet().length, zones.length);
+      for (final z in zones) {
+        for (final o in z.objects) {
+          expect(o.x, inInclusiveRange(0, 1), reason: '${z.id}/${o.en}');
+          expect(o.y, inInclusiveRange(0, 1), reason: '${z.id}/${o.en}');
+        }
+      }
+    });
+
+    test('المدينة تكبر والصعوبة تتكيّف', () {
+      expect(cityVisible(0, 12), 5);
+      expect(cityVisible(10000, 12), 12);
+      expect(nextDifficulty(1, true, 2), 2);
+      expect(nextDifficulty(4, true, 2), 4);
+      expect(nextDifficulty(1, false, 0), 1);
+      expect(nextDifficulty(3, false, 0), 2);
+    });
+
+    test('العالم المصنوع يُحفظ ويُسترجع', () {
+      final z = WorldStore.fromJson({'title': 'Market', 'title_ar': 'السوق', 'sky': ['DDEEFF', 'FFE3F1'], 'objects': [
+        {'emoji': '🍎', 'en': 'apple', 'ar': 'تفاحة', 'x': 1.5, 'y': -1},
+        {'emoji': '🚰', 'en': 'tap', 'ar': 'صنبور', 'x': 0.4, 'y': 0.5, 'on': 'The tap is running.', 'off': 'The tap is off.'},
+      ]});
+      expect(z.objects.first.x, 0.95);
+      expect(z.objects.first.y, 0.1);
+      expect(z.objects.last.hasState, isTrue);
+      final back = WorldStore.fromJson(WorldStore.toJson(z));
+      expect(back.objects.length, 2);
+      expect(back.title, 'السوق');
+    });
+
+    test('مسار الاتجاهات يبقى داخل الخريطة', () {
+      final r = math.Random(3);
+      for (var i = 0; i < 50; i++) {
+        final (dest, steps) = makeRoute(r, size: 5, turns: 1 + i % 3);
+        expect(dest.$1, inInclusiveRange(0, 4));
+        expect(dest.$2, inInclusiveRange(0, 4));
+        expect(steps, isNotEmpty);
+      }
+    });
+
+    test('المحاكاة والصداقة والخطة', () {
+      expect(applyEffects({'a': 50, 'b': 95}, {'a': -70, 'b': 20}), {'a': 0, 'b': 100});
+      expect(friendship(0).$1, 0);
+      expect(friendship(35).$1, 3);
+      expect(friendship(999).$1, 5);
+      expect(weeksToNext('b1', 20, 5, 0), closeTo(120, 0.01));
+      expect(weeksToNext('b1', 0, 5, 0), double.infinity);
+      expect(readiness(AppState()).$1, 0);
+    });
+
+    test('خريطة المهارات بلا حلقات', () {
+      final d = SkillMapScreen.depths();
+      expect(d['letters'], 0);
+      expect(d['essay']!, greaterThan(d['paragraph']!));
     });
   });
 }

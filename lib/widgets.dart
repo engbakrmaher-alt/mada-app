@@ -10,6 +10,7 @@ export 'i18n.dart';
 export 'section_art.dart';
 import 'state.dart';
 import 'theme.dart';
+import 'usage.dart';
 import 'voice.dart';
 
 /// صفحة بعرض مناسب للهاتف والحاسوب.
@@ -282,7 +283,9 @@ class Choice<T> extends StatelessWidget {
 }
 
 /// يفتح شاشة فوق الشاشة الحالية، بزر رجوع.
-Future<T?> openPage<T>(BuildContext context, String title, Widget page) => Navigator.of(context).push<T>(
+Future<T?> openPage<T>(BuildContext context, String title, Widget page) {
+  UsageCounter.hit(title);
+  return Navigator.of(context).push<T>(
       MaterialPageRoute(
         builder: (_) => Scaffold(
           backgroundColor: MC.bg,
@@ -296,6 +299,7 @@ Future<T?> openPage<T>(BuildContext context, String title, Widget page) => Navig
         ),
       ),
     );
+}
 
 /// يعرض الجملة الأصلية: الصحيح بالأخضر والناقص بالأحمر.
 class DiffView extends StatelessWidget {

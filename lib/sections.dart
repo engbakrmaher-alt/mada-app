@@ -1,3 +1,9 @@
+import 'screens/world.dart';
+import 'screens/lens.dart';
+import 'screens/characters_world.dart';
+import 'screens/career_sim.dart';
+import 'screens/explorer.dart';
+import 'screens/insights.dart';
 import 'screens/theater.dart';
 import 'screens/labs.dart';
 import 'screens/call.dart';
@@ -59,6 +65,14 @@ List<(String, List<Section>)> learnParts(BuildContext context) {
       _s(context, 'art:notes', 'الملاحظات', Icons.edit_note_rounded, MC.peach, const NotesScreen()),
       _s(context, 'art:certs', 'الشهادات', Icons.workspace_premium_rounded, MC.goldDeep, const CertificatesScreen()),
       _s(context, 'art:labs', 'مختبرات مدى', Icons.science_rounded, MC.teal, const LabsHub()),
+    ]),
+    ('عوالم مدى', [
+      _s(context, 'art:world', 'عوالم مدى', Icons.public_rounded, const Color(0xFF2E9BEA), const WorldHub()),
+      _s(context, 'art:lens', 'عدسة مدى', Icons.center_focus_strong_rounded, const Color(0xFF14A3B8), const LensHub()),
+      _s(context, 'art:characters', 'شخصيات مدى', Icons.diversity_3_rounded, MC.coral, const CharactersHub()),
+      _s(context, 'art:careers', 'محاكاة المهن', Icons.business_center_rounded, const Color(0xFF3D7BFF), const CareerHub()),
+      _s(context, 'art:explorer', 'المستكشف', Icons.explore_rounded, const Color(0xFFFF8A3D), const ExplorerHub()),
+      _s(context, 'art:insights', 'ذكاء التعلّم', Icons.psychology_rounded, MC.violet, const InsightsHub()),
     ]),
     ('المهارات', [
       _s(context, Img.speak, 'المحادثة', Icons.mic_rounded, MC.teal, const SpeakScreen()),

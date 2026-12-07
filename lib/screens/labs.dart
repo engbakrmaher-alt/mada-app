@@ -5,6 +5,7 @@ import 'package:image_picker/image_picker.dart';
 
 import '../ai.dart';
 import '../labs.dart';
+import '../usage.dart';
 import '../noise.dart';
 import '../state.dart';
 import '../theme.dart';
@@ -77,7 +78,38 @@ class LabsHub extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final special = specialTools();
+    final titles = {for (final t in special) t.$3: t, for (final l in labs) l.title: l};
     return PageBody(children: [
+      FutureBuilder<List<String>>(
+        future: UsageCounter.top(titles.keys),
+        builder: (context, snap) {
+          final top = snap.data ?? const [];
+          if (top.length < 2) return const SizedBox.shrink();
+          return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+            const SectionTitle('⭐ الأكثر استخدامًا لديك'),
+            SizedBox(
+              height: 46,
+              child: ListView(scrollDirection: Axis.horizontal, children: [
+                for (final t in top)
+                  Padding(
+                    padding: const EdgeInsetsDirectional.only(end: 8),
+                    child: ActionChip(
+                      label: Tx(t, style: const TextStyle(fontWeight: FontWeight.w800)),
+                      onPressed: () {
+                        final x = titles[t];
+                        if (x is Lab) {
+                          openPage(context, x.title, LabScreen(lab: x));
+                        } else if (x is (String, String, String, Color, Widget Function())) {
+                          openPage(context, x.$3, x.$5());
+                        }
+                      },
+                    ),
+                  ),
+              ]),
+            ),
+          ]);
+        },
+      ),
       for (final g in groups) ...[
         const SizedBox(height: 10),
         SectionTitle(g),
