@@ -65,16 +65,17 @@ Future<void> pushMadaWidget(AppState s) async {
 
     final st = s.streak;
     await HomeWidget.saveWidgetData<String>('mw_streak_v', '$st ${st == 1 ? 'day' : 'days'}');
-    await HomeWidget.saveWidgetData<String>('mw_streak_s', st == 0 || s.days.contains(dayKey(now)) ? 'Your streak' : '5 min to keep it!');
+    await HomeWidget.saveWidgetData<String>('mw_streak_s', st == 0 || s.days.contains(dayKey(now)) ? 'Streak' : '5 min today!');
 
     final lv = s.profile?.level ?? 'a1';
     final nx = nextStep(s.journey, lv);
     await HomeWidget.saveWidgetData<String>('mw_journey_v', '${(levelProgress(s.journey, lv) * 100).round()}%');
-    await HomeWidget.saveWidgetData<String>('mw_journey_s', nx == null ? '${lv.toUpperCase()} · exam' : '${lv.toUpperCase()} · Unit ${nx.$1 + 1}');
+    final lvName = lv == 'pa1' ? 'Pre-A1' : lv.toUpperCase();
+    await HomeWidget.saveWidgetData<String>('mw_journey_s', nx == null ? '$lvName · Exam' : '$lvName · U${nx.$1 + 1}');
 
     final tr = treeOf(s, now);
     await HomeWidget.saveWidgetData<String>('mw_tree_v', _treeEn[tr.stage]);
-    await HomeWidget.saveWidgetData<String>('mw_tree_s', tr.toNext > 0 ? '${tr.toNext} days to grow' : 'Fully grown!');
+    await HomeWidget.saveWidgetData<String>('mw_tree_s', tr.toNext > 0 ? '${tr.toNext}d to grow' : 'Grown!');
 
     var leagueV = '${s.weekXp} XP', leagueS = 'This week';
     if (Cloud.signedIn) {

@@ -16,7 +16,7 @@ import 'widgets.dart';
 // 🔄 التحديث من GitHub: كل إصدار جديد ترفعه (وسم v*) يُبنى تلقائيًا
 // ويظهر هنا فورًا. غيّر رقم الإصدار هنا وفي pubspec.yaml معًا.
 // =====================================================================
-const appVersion = '0.25.1';
+const appVersion = '0.25.2';
 const updateRepo = 'engbakrmaher-alt/mada-app';
 
 class UpdateInfo {
