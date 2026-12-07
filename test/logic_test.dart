@@ -6,7 +6,7 @@ import 'package:lisan/screens/world.dart' show cityVisible, nextDifficulty, Worl
 import 'package:lisan/screens/explorer.dart' show makeRoute;
 import 'package:lisan/screens/career_sim.dart' show applyEffects;
 import 'package:lisan/screens/characters_world.dart' show friendship;
-import 'package:lisan/screens/insights.dart' show weeksToNext, readiness, SkillMapScreen;
+import 'package:lisan/screens/learning_intel.dart' show weeksToNext, readiness, SkillMapScreen;
 import 'dart:math' as math;
 import 'package:lisan/speech_log.dart';
 import 'package:lisan/theater_data.dart';

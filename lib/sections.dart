@@ -3,7 +3,7 @@ import 'screens/lens.dart';
 import 'screens/characters_world.dart';
 import 'screens/career_sim.dart';
 import 'screens/explorer.dart';
-import 'screens/insights.dart';
+import 'screens/learning_intel.dart';
 import 'screens/theater.dart';
 import 'screens/labs.dart';
 import 'screens/call.dart';
