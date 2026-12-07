@@ -36,6 +36,7 @@ import 'widgets.dart';
 import 'updater.dart';
 import 'film_store.dart';
 import 'extras.dart';
+import 'reminders.dart';
 import 'voice.dart';
 import 'screens/shop.dart' show frameColors;
 import 'word_of_day.dart';
@@ -146,6 +147,8 @@ class _HomeShellState extends State<HomeShell> with WidgetsBindingObserver {
     });
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (mounted) pushWordWidget(AppScope.read(context));
+      // تجديد تذكيرات الأيام القادمة بصمت عند كل فتح
+      if (mounted && AppScope.read(context).settings.reminder) applyReminder(AppScope.read(context).settings);
     });
     // رابط من إضافة المتصفح: ‎/app/?q=word يفتح القاموس على الكلمة
     if (kIsWeb) {

@@ -15,11 +15,12 @@ const reminderKinds = [
   ('film', 'فيلم قصير'),
 ];
 
-/// يطبّق إعداد التذكير: يجدوله أو يلغيه. يرجع false إن لم يتح الجهاز ذلك.
-Future<bool> applyReminder(AppSettings st) async {
+/// يطبّق إعداد التذكير: يجدوله أو يلغيه.
+/// يرجع null عند النجاح، أو رسالة واضحة بالعربية تشرح ما يجب فعله.
+Future<String?> applyReminder(AppSettings st) async {
   if (!st.reminder) {
     await native.cancelDailyReminder();
-    return true;
+    return null;
   }
   final body = switch (st.reminderKind) {
     'words' => 'كلماتك في انتظار المراجعة؛ دقيقتان تثبّتانها.',
@@ -28,5 +29,14 @@ Future<bool> applyReminder(AppSettings st) async {
     'film' => 'فيلم قصير جديد ينتظرك في قسم القصص.',
     _ => 'جلستك اليومية ${st.sessionMinutes} دقيقة فقط. لا تكسر سلسلتك!',
   };
-  return native.scheduleDailyReminder(st.reminderHour, st.reminderMinute, 'حان وقت مدى ✨', body);
+  final r = await native.scheduleDailyReminder(st.reminderHour, st.reminderMinute, 'حان وقت مدى ✨', body);
+  return reminderMessage(r);
+}
+
+/// تحويل سبب الفشل إلى رسالة مفهومة
+String? reminderMessage(String? r) {
+  if (r == null) return null;
+  if (r == 'unsupported') return 'التذكير بالإشعارات يعمل على الهاتف. على الكمبيوتر سيذكّرك مدى عند فتحه.';
+  if (r == 'denied') return 'الإشعارات مقفلة لمدى. افتح إعدادات الهاتف ← التطبيقات ← مدى ← الإشعارات وفعّلها، ثم احفظ مرة أخرى.';
+  return 'تعذّر ضبط التذكير الآن، حاول مرة أخرى. (${r.replaceFirst('error:', '')})';
 }

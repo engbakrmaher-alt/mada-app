@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:convert';
 
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:video_player/video_player.dart';
 
 import '../ai.dart';
@@ -28,6 +29,36 @@ class VideoStoryScreen extends StatefulWidget {
 }
 
 class _VideoStoryScreenState extends State<VideoStoryScreen> {
+  // 🔲 ملء الشاشة: زر تكبير وزر تصغير كما في برامج الميديا
+  bool full = false, chrome = true;
+  Timer? _hide;
+
+  Future<void> _setFull(bool v) async {
+    setState(() {
+      full = v;
+      chrome = true;
+    });
+    _autoHide();
+    try {
+      if (v) {
+        await SystemChrome.setEnabledSystemUIMode(SystemUiMode.immersiveSticky);
+        final ar = ready ? c.value.aspectRatio : 16 / 9;
+        if (ar > 1.05) await SystemChrome.setPreferredOrientations([DeviceOrientation.landscapeLeft, DeviceOrientation.landscapeRight]);
+      } else {
+        await SystemChrome.setEnabledSystemUIMode(SystemUiMode.edgeToEdge);
+        await SystemChrome.setPreferredOrientations(DeviceOrientation.values);
+      }
+    } catch (_) {}
+  }
+
+  void _autoHide() {
+    _hide?.cancel();
+    if (!full) return;
+    _hide = Timer(const Duration(seconds: 3), () {
+      if (mounted && full && c.value.isPlaying) setState(() => chrome = false);
+    });
+  }
+
   late final VideoPlayerController c = FilmStore.controller(widget.story);
   bool ready = false, started = false, narrator = true, subs = true, arabic = true, quizOpen = false;
   bool blind = false; // وضع «اختبر سمعك»: بلا ترجمة حتى تطلبها
@@ -101,6 +132,11 @@ class _VideoStoryScreenState extends State<VideoStoryScreen> {
 
   @override
   void dispose() {
+    _hide?.cancel();
+    if (full) {
+      SystemChrome.setEnabledSystemUIMode(SystemUiMode.edgeToEdge);
+      SystemChrome.setPreferredOrientations(DeviceOrientation.values);
+    }
     _speakToken++;
     _words?.cancel();
     Voice.I.stopSpeaking();
@@ -494,6 +530,7 @@ class _VideoStoryScreenState extends State<VideoStoryScreen> {
   Widget build(BuildContext context) {
     final st = widget.story;
     final wide = MediaQuery.sizeOf(context).width >= 1000;
+    if (full) return _fullScreen();
     final player = _player();
     final side = _side();
     return Scaffold(
@@ -522,12 +559,20 @@ class _VideoStoryScreenState extends State<VideoStoryScreen> {
   }
 
   Widget _player() {
-    final v = c.value;
-    final shot = cur >= 0 && cur < segs.length ? segs[cur] : null;
     return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
       ClipRRect(
         borderRadius: BorderRadius.circular(22),
-        child: AspectRatio(
+        child: _screen(),
+      ),
+      ..._belowScreen(),
+    ]);
+  }
+
+  /// الشاشة نفسها (الفيديو والترجمة وزر البدء) تُستعمل في الوضعين
+  Widget _screen({bool inFull = false}) {
+    final v = c.value;
+    final shot = cur >= 0 && cur < segs.length ? segs[cur] : null;
+    return AspectRatio(
           aspectRatio: ready ? v.aspectRatio : 16 / 9,
           child: Stack(fit: StackFit.expand, children: [
             KeepColors(child: ready ? VideoPlayer(c) : Image.asset(widget.story.cover, fit: BoxFit.cover)),
@@ -626,9 +671,29 @@ class _VideoStoryScreenState extends State<VideoStoryScreen> {
                   ),
                 ),
               ),
+            // زر ملء الشاشة / التصغير
+            if (started || inFull)
+              Positioned(
+                top: 8,
+                right: 8,
+                child: Material(
+                  color: const Color(0x8805091A),
+                  shape: const CircleBorder(),
+                  child: IconButton(
+                    tooltip: inFull ? 'تصغير' : 'ملء الشاشة',
+                    color: Colors.white,
+                    onPressed: () => _setFull(!inFull),
+                    icon: Icon(inFull ? Icons.fullscreen_exit_rounded : Icons.fullscreen_rounded),
+                  ),
+                ),
+              ),
           ]),
-        ),
-      ),
+        );
+  }
+
+  List<Widget> _belowScreen() {
+    final v = c.value;
+    return [
       const SizedBox(height: 10),
       if (ready)
         Directionality(
@@ -707,7 +772,75 @@ class _VideoStoryScreenState extends State<VideoStoryScreen> {
         textAlign: TextAlign.center,
         style: const TextStyle(color: MC.rim, fontSize: 12),
       ),
-    ]);
+    ];
+  }
+
+  /// وضع ملء الشاشة: الفيديو وحده على خلفية سوداء، والأزرار تختفي بعد ٣ ثوانٍ
+  Widget _fullScreen() {
+    final v = c.value;
+    return PopScope(
+      canPop: false,
+      onPopInvokedWithResult: (didPop, _) {
+        if (!didPop) _setFull(false);
+      },
+      child: Scaffold(
+        backgroundColor: Colors.black,
+        body: GestureDetector(
+          behavior: HitTestBehavior.opaque,
+          onTap: () {
+            setState(() => chrome = !chrome);
+            _autoHide();
+          },
+          child: Stack(children: [
+            Center(child: _screen(inFull: true)),
+            if (chrome && ready)
+              Positioned(
+                left: 0,
+                right: 0,
+                bottom: 0,
+                child: Container(
+                  padding: const EdgeInsets.fromLTRB(16, 24, 16, 14),
+                  decoration: const BoxDecoration(gradient: LinearGradient(begin: Alignment.bottomCenter, end: Alignment.topCenter, colors: [Color(0xCC000000), Colors.transparent])),
+                  child: Directionality(
+                    textDirection: TextDirection.ltr,
+                    child: Row(children: [
+                      IconButton(
+                        color: Colors.white,
+                        iconSize: 34,
+                        onPressed: () {
+                          _toggle();
+                          _autoHide();
+                        },
+                        icon: Icon(v.isPlaying ? Icons.pause_rounded : Icons.play_arrow_rounded),
+                      ),
+                      IconButton(color: Colors.white, onPressed: () => _seek(v.position.inSeconds - 10), icon: const Icon(Icons.replay_10_rounded)),
+                      Text(mmss(v.position.inSeconds), style: enText(12, color: Colors.white70)),
+                      const SizedBox(width: 8),
+                      Expanded(
+                        child: VideoProgressIndicator(
+                          c,
+                          allowScrubbing: true,
+                          padding: const EdgeInsets.symmetric(vertical: 8),
+                          colors: const VideoProgressColors(playedColor: MC.sea, bufferedColor: Colors.white24, backgroundColor: Colors.white12),
+                        ),
+                      ),
+                      const SizedBox(width: 8),
+                      Text(mmss(v.duration.inSeconds), style: enText(12, color: Colors.white70)),
+                      IconButton(color: Colors.white, onPressed: () => _seek(v.position.inSeconds + 10), icon: const Icon(Icons.forward_10_rounded)),
+                      IconButton(
+                        color: Colors.white,
+                        tooltip: 'تصغير',
+                        onPressed: () => _setFull(false),
+                        icon: const Icon(Icons.fullscreen_exit_rounded),
+                      ),
+                    ]),
+                  ),
+                ),
+              ),
+          ]),
+        ),
+      ),
+    );
   }
 
   Widget _ctl(IconData i, VoidCallback on) => IconButton(

@@ -9,6 +9,7 @@ import '../state.dart';
 import '../theme.dart';
 import '../voice.dart';
 import '../widgets.dart';
+import 'kids_play.dart' show FunPark;
 import 'community.dart';
 import 'games.dart';
 import 'review.dart';
@@ -166,6 +167,7 @@ class KidsScreen extends StatelessWidget {
     final s = AppScope.of(context);
     final name = s.profile?.name.trim() ?? '';
     final tiles = [
+      _tile(context, '🎡', 'مدينة الألعاب', '١٣ لعبة وألغاز وملصقات', MC.coral, () => openPage(context, 'مدينة الألعاب', const FunPark())),
       _tile(context, '🃏', 'بطاقات الكلمات', 'شاهد واسمع', MC.coral, () => openPage(context, 'بطاقات الكلمات', const _Topics(game: false))),
       _tile(context, '👂', 'اسمع واختر', 'لعبة الاستماع', MC.teal, () => openPage(context, 'اسمع واختر', const _Topics(game: true))),
       _tile(context, '🔤', 'الحروف ABC', 'من A إلى Z', MC.violet, () => openPage(context, 'الحروف', const _Abc())),

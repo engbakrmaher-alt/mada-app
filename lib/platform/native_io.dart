@@ -84,50 +84,66 @@ Future<bool> _initNotes() async {
   }
 }
 
-/// يجدول تذكيرًا يوميًا في الساعة المختارة. يرجع false إن لم يُتح ذلك.
-Future<bool> scheduleDailyReminder(int hour, int minute, String title, String body) async {
-  if (!await _initNotes()) return false;
+/// يجدول التذكير لأربعة عشر يومًا قادمة (تُجدَّد عند كل فتح للتطبيق).
+/// نستعمل تذكيرات منفصلة بتوقيت مطلق بدل التكرار اليومي حتى لا نحتاج
+/// معرفة المنطقة الزمنية للجهاز، فيصل في الساعة المحلية الصحيحة.
+/// يرجع null عند النجاح، أو سببًا: unsupported / denied / error:…
+Future<String?> scheduleDailyReminder(int hour, int minute, String title, String body) async {
+  if (Platform.isWindows || Platform.isLinux || Platform.isMacOS) return 'unsupported';
+  if (!await _initNotes()) return 'error:init';
   try {
     if (Platform.isAndroid) {
-      await _notes
-          .resolvePlatformSpecificImplementation<AndroidFlutterLocalNotificationsPlugin>()
-          ?.requestNotificationsPermission();
+      final a = _notes.resolvePlatformSpecificImplementation<AndroidFlutterLocalNotificationsPlugin>();
+      final granted = await a?.requestNotificationsPermission();
+      final enabled = await a?.areNotificationsEnabled();
+      if (granted == false || enabled == false) return 'denied';
     }
-    await _notes.cancel(7);
-    final now = DateTime.now();
-    var at = DateTime(now.year, now.month, now.day, hour, minute);
-    if (!at.isAfter(now)) at = at.add(const Duration(days: 1));
-    final when = tz.TZDateTime.from(at.toUtc(), tz.UTC);
-    await _notes.zonedSchedule(
-      7,
-      title,
-      body,
-      when,
-      const NotificationDetails(
-        android: AndroidNotificationDetails(
-          'mada_daily',
-          'تذكير مدى اليومي',
-          channelDescription: 'تذكير بجلسة التعلّم اليومية',
-          importance: Importance.high,
-          priority: Priority.high,
-        ),
-        iOS: DarwinNotificationDetails(),
+    await _cancelAll();
+    const details = NotificationDetails(
+      android: AndroidNotificationDetails(
+        'mada_daily',
+        'تذكير مدى اليومي',
+        channelDescription: 'تذكير بجلسة التعلّم اليومية',
+        importance: Importance.high,
+        priority: Priority.high,
       ),
-      androidScheduleMode: AndroidScheduleMode.inexactAllowWhileIdle,
-      uiLocalNotificationDateInterpretation: UILocalNotificationDateInterpretation.absoluteTime,
-      matchDateTimeComponents: DateTimeComponents.time,
+      iOS: DarwinNotificationDetails(),
     );
-    return true;
-  } catch (_) {
-    return false;
+    final now = DateTime.now();
+    var n = 0;
+    for (var d = 0; d < 15 && n < 14; d++) {
+      final at = DateTime(now.year, now.month, now.day + d, hour, minute);
+      if (!at.isAfter(now)) continue;
+      await _notes.zonedSchedule(
+        100 + n,
+        title,
+        body,
+        tz.TZDateTime.from(at.toUtc(), tz.UTC),
+        details,
+        androidScheduleMode: AndroidScheduleMode.inexactAllowWhileIdle,
+        uiLocalNotificationDateInterpretation: UILocalNotificationDateInterpretation.absoluteTime,
+      );
+      n++;
+    }
+    return null;
+  } catch (e) {
+    final m = '$e';
+    return 'error:${m.length > 120 ? m.substring(0, 120) : m}';
   }
+}
+
+Future<void> _cancelAll() async {
+  try {
+    await _notes.cancel(7); // التذكير القديم (قبل 0.22)
+    for (var i = 100; i < 115; i++) {
+      await _notes.cancel(i);
+    }
+  } catch (_) {}
 }
 
 Future<void> cancelDailyReminder() async {
   if (!await _initNotes()) return;
-  try {
-    await _notes.cancel(7);
-  } catch (_) {}
+  await _cancelAll();
 }
 
 // =====================================================================

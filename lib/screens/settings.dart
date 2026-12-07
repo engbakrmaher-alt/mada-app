@@ -85,8 +85,8 @@ class _SettingsScreenState extends State<SettingsScreen> {
       ..parentPin = latinDigits(pin.text.trim()).replaceAll(RegExp(r'[^0-9]'), '');
     s.saveProfile(p.copy());
     s.saveSettings(st.copy());
-    applyReminder(st).then((ok) {
-      if (!ok && st.reminder && mounted) snack(context, 'تعذّر ضبط التذكير على هذا الجهاز. شغّل setup.ps1 مرة أخرى على أندرويد.');
+    applyReminder(st).then((msg) {
+      if (msg != null && st.reminder && mounted) snack(context, msg);
     });
     snack(context, 'حُفظت الإعدادات');
     widget.onDone();

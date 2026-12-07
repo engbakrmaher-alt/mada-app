@@ -63,7 +63,7 @@ void nativeStop() {
 
 
 /// التذكير اليومي غير متاح هنا
-Future<bool> scheduleDailyReminder(int hour, int minute, String title, String body) async => false;
+Future<String?> scheduleDailyReminder(int hour, int minute, String title, String body) async => 'unsupported';
 Future<void> cancelDailyReminder() async {}
 
 /// في المتصفح: مشاركة أو تنزيل الملف

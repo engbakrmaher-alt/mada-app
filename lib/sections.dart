@@ -1,3 +1,4 @@
+import 'screens/kids_play.dart' show FunPark;
 import 'screens/world.dart';
 import 'screens/lens.dart';
 import 'screens/characters_world.dart';
@@ -67,6 +68,7 @@ List<(String, List<Section>)> learnParts(BuildContext context) {
       _s(context, 'art:labs', 'مختبرات مدى', Icons.science_rounded, MC.teal, const LabsHub()),
     ]),
     ('عوالم مدى', [
+      _s(context, 'art:funpark', 'مدينة الألعاب', Icons.toys_rounded, MC.coral, const FunPark()),
       _s(context, 'art:world', 'عوالم مدى', Icons.public_rounded, const Color(0xFF2E9BEA), const WorldHub()),
       _s(context, 'art:lens', 'عدسة مدى', Icons.center_focus_strong_rounded, const Color(0xFF14A3B8), const LensHub()),
       _s(context, 'art:characters', 'شخصيات مدى', Icons.diversity_3_rounded, MC.coral, const CharactersHub()),

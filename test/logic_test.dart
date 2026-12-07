@@ -1,6 +1,8 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lisan/diff.dart';
 import 'package:lisan/extras.dart';
+import 'package:lisan/reminders.dart' show reminderMessage;
+import 'package:lisan/screens/kids_play.dart' show riddles, opposites, animalSounds, stickerPool, allKidWords;
 import 'package:lisan/world_data.dart';
 import 'package:lisan/screens/world.dart' show cityVisible, nextDifficulty, WorldStore;
 import 'package:lisan/screens/explorer.dart' show makeRoute;
@@ -307,6 +309,24 @@ void main() {
       final d = SkillMapScreen.depths();
       expect(d['letters'], 0);
       expect(d['essay']!, greaterThan(d['paragraph']!));
+    });
+  });
+
+  group('الإصدار 0.22', () {
+    test('رسائل التذكير واضحة', () {
+      expect(reminderMessage(null), isNull);
+      expect(reminderMessage('denied'), contains('الإشعارات'));
+      expect(reminderMessage('unsupported'), contains('الهاتف'));
+      expect(reminderMessage('error:x'), isNot(contains('setup.ps1')));
+    });
+
+    test('بيانات ألعاب الأطفال سليمة', () {
+      expect(riddles.length, greaterThanOrEqualTo(30));
+      expect(riddles.map((r) => r.$2).toSet().length, riddles.length, reason: 'لكل لغز إجابة مختلفة');
+      expect(opposites.length, greaterThanOrEqualTo(10));
+      expect(animalSounds.length, greaterThanOrEqualTo(4));
+      expect(stickerPool.toSet().length, stickerPool.length);
+      expect(allKidWords.length, greaterThan(40));
     });
   });
 }
