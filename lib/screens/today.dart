@@ -8,6 +8,7 @@ import '../theme.dart';
 import '../widgets.dart';
 import '../placement_data.dart';
 import '../sections.dart';
+import 'journey.dart' show JourneyCard;
 import 'calendar.dart';
 import 'events.dart';
 import 'daily.dart';
@@ -273,6 +274,8 @@ class _TodayScreenState extends State<TodayScreen> {
       return PageBody(padding: const EdgeInsets.fromLTRB(20, 8, 20, 170), children: [
         _CandyHero(s: s, wide: wide),
         const SizedBox(height: 14),
+        const JourneyCard(),
+        const SizedBox(height: 14),
         _WordOfDay(s: s),
         const SizedBox(height: 14),
         LayoutBuilder(
@@ -285,7 +288,6 @@ class _TodayScreenState extends State<TodayScreen> {
               : const Column(children: [GrowthTreeCard(), SizedBox(height: 14), MonthChallengeCard()]),
         ),
         const SizedBox(height: 18),
-        _SessionPlan(minutes: s.settings.sessionMinutes),
         const _Suggest(),
         const SizedBox(height: 18),
         _Capsules(wide: wide),

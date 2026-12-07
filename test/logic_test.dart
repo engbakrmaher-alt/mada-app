@@ -1,6 +1,9 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lisan/diff.dart';
 import 'package:lisan/extras.dart';
+import 'package:lisan/journey.dart';
+import 'package:lisan/journey_data.dart';
+import 'package:lisan/placement_data.dart' show levelOrder;
 import 'package:lisan/reminders.dart' show reminderMessage;
 import 'package:lisan/screens/kids_play.dart' show riddles, opposites, animalSounds, stickerPool, allKidWords;
 import 'package:lisan/world_data.dart';
@@ -327,6 +330,49 @@ void main() {
       expect(animalSounds.length, greaterThanOrEqualTo(4));
       expect(stickerPool.toSet().length, stickerPool.length);
       expect(allKidWords.length, greaterThan(40));
+    });
+  });
+
+  group('الإصدار 0.23: رحلتي', () {
+    test('المنهج كامل: ٨ وحدات لكل مستوى', () {
+      for (final l in levelOrder) {
+        expect(journeyUnits[l]?.length, 8, reason: l);
+      }
+    });
+
+    test('الخطوة التالية والفتح بالترتيب', () {
+      final p = <String, int>{};
+      expect(nextStep(p, 'a1'), (0, 0));
+      expect(unitOpen(p, 'a1', 1), isFalse);
+      for (final s in journeySteps) {
+        p[stepKey('a1', 0, s.$1)] = 80;
+      }
+      expect(unitDone(p, 'a1', 0), isTrue);
+      expect(unitOpen(p, 'a1', 1), isTrue);
+      expect(nextStep(p, 'a1'), (1, 0));
+      p[stepKey('a1', 1, 'vocab')] = 0;
+      expect(stepOpen(p, 'a1', 1, 1), isTrue);
+      expect(stepOpen(p, 'a1', 1, 2), isFalse);
+    });
+
+    test('الرسوب في الاختبار لا يفتح الوحدة التالية', () {
+      final p = {for (final s in journeySteps) stepKey('b1', 0, s.$1): 50};
+      expect(unitDone(p, 'b1', 0), isFalse);
+      expect(nextStep(p, 'b1'), (0, journeySteps.length - 1));
+    });
+
+    test('التقدّم والوقت المتبقي وخطة اليوم', () {
+      final p = <String, int>{};
+      expect(levelProgress(p, 'a2'), 0);
+      final total = remainingMinutes(p, 'a2');
+      expect(total, greaterThan(300));
+      expect(weeksLeft(p, 'a2', 30, 5), closeTo(total / 150, 0.001));
+      final plan = dailyPlan(p, 'a2', 30, dueWords: 12, weakAr: 'الاستماع');
+      expect(plan.first.kind, 'review');
+      expect(plan.where((x) => x.kind == 'step'), isNotEmpty);
+      expect(plan.fold<int>(0, (a, b) => a + b.minutes), lessThanOrEqualTo(40));
+      expect(nextLevel('a2'), 'b1');
+      expect(nextLevel('c2'), isNull);
     });
   });
 }

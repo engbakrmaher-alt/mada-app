@@ -7,6 +7,7 @@ import '../widgets.dart';
 import '../characters.dart';
 import '../sections.dart';
 import 'placement.dart';
+import 'journey.dart' show JourneyCard;
 
 /// كل التمارين في مكان واحد.
 class PracticeScreen extends StatelessWidget {
@@ -23,10 +24,17 @@ class PracticeScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return PageBody(padding: const EdgeInsets.fromLTRB(18, 8, 18, 40), children: [
-      const ImageBanner(image: 'art:learn', title: 'التعلّم', desc: '', height: 130, focus: Alignment.topCenter),
+      const JourneyCard(),
+      const SizedBox(height: 10),
+      const Panel(
+        color: MC.goldPale,
+        padding: EdgeInsets.all(12),
+        child: Tx('🧭 الطريقة: ابدأ دائمًا من «رحلتي» (الجزء ١) وانتهِ بها. الأجزاء من ٢ إلى ٦ للتعمّق والمتعة والمتابعة.', style: TextStyle(fontWeight: FontWeight.w700, height: 1.6)),
+      ),
       for (final (name, list) in learnParts(context)) ...[
         const SizedBox(height: 22),
         SectionTitle(name),
+        if (learnPartHints[name] != null) Padding(padding: const EdgeInsets.only(bottom: 8), child: Muted(learnPartHints[name]!)),
         SectionGrid(list),
       ],
     ]);

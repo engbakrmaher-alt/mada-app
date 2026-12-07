@@ -79,6 +79,10 @@ final Map<String, VScene> vscenes = {
   'insights': const VScene([Color(0xFFF0E6FF), Color(0xFFE0F7F1)], Icons.psychology_rounded, Color(0xFF7C5CFF), 'pulse', 'gauge'),
   'funpark': const VScene([Color(0xFFFFE3F1), Color(0xFFFFF1C9)], Icons.toys_rounded, Color(0xFFFF5FA8), 'bounce', 'confetti',
       orbit: [Icons.celebration_rounded, Icons.extension_rounded, Icons.star_rounded]),
+  'journey': const VScene([Color(0xFFF1E9FF), Color(0xFFFFE3F1)], Icons.route_rounded, Color(0xFF7C5CFF), 'bounce', 'path',
+      orbit: [Icons.flag_rounded, Icons.school_rounded, Icons.emoji_events_rounded]),
+  'dayplan': const VScene([Color(0xFFFFF1C9), Color(0xFFFFE3F1)], Icons.today_rounded, Color(0xFFFF5FA8), 'pulse', 'sparkles',
+      orbit: [Icons.timer_rounded, Icons.check_circle_rounded, Icons.wb_sunny_rounded]),
   'account': const VScene([Color(0xFFE9E3FF), Color(0xFFFFE9DC)], Icons.emoji_events_rounded, Color(0xFFFF9F1C), 'swing', 'sparkles'),
   for (var i = 0; i < _levels.length; i++)
     'lvl$i': VScene([_lvlColors[i][0], _lvlColors[i][1]], null, _lvlColors[i][2], 'pulse', 'stairs', label: _levels[i], step: i),

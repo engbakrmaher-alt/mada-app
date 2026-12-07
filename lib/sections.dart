@@ -1,3 +1,4 @@
+import 'screens/journey.dart';
 import 'screens/kids_play.dart' show FunPark;
 import 'screens/world.dart';
 import 'screens/lens.dart';
@@ -58,69 +59,79 @@ Section _s(BuildContext context, String image, String title, IconData icon, Colo
 List<(String, List<Section>)> learnParts(BuildContext context) {
   final due = AppScope.of(context).dueWords().length;
   return [
-    ('مساري', [
-      _s(context, Img.homeBanner, 'المسارات', Icons.route_rounded, MC.deep, const LearningPathScreen()),
+    ('١ · ابدأ هنا', [
+      _s(context, 'art:journey', 'رحلتي', Icons.route_rounded, MC.violet, const JourneyScreen()),
+      _s(context, 'art:dayplan', 'خطة اليوم', Icons.today_rounded, MC.coral, const DailyPlanScreen()),
       Section('art:placement', 'تحديد المستوى', '', Icons.flag_rounded, MC.deep, () => PracticeScreen.placement(context)),
-      _s(context, 'art:progress', 'التقدّم', Icons.insights_rounded, MC.violet, const ProgressScreen()),
-      _s(context, 'art:calendar', 'التقويم', Icons.calendar_month_rounded, MC.coral, const CalendarScreen()),
-      _s(context, 'art:notes', 'الملاحظات', Icons.edit_note_rounded, MC.peach, const NotesScreen()),
+      _s(context, Img.leaf, 'المراجعة', Icons.replay_circle_filled_rounded, MC.mint, const ReviewScreen(), badge: due > 0 ? '$due' : null),
       _s(context, 'art:certs', 'الشهادات', Icons.workspace_premium_rounded, MC.goldDeep, const CertificatesScreen()),
-      _s(context, 'art:labs', 'مختبرات مدى', Icons.science_rounded, MC.teal, const LabsHub()),
     ]),
-    ('عوالم مدى', [
+    ('٢ · المهارات الست', [
+      _s(context, Img.vocab, 'المفردات', Icons.style_rounded, MC.coral, const VocabScreen()),
+      _s(context, Img.grammar, 'القواعد', Icons.account_tree_rounded, MC.teal, const GrammarScreen()),
+      _s(context, Img.listen, 'الاستماع', Icons.headphones_rounded, MC.deep, const ListenScreen()),
+      _s(context, 'art:reading', 'القراءة', Icons.menu_book_rounded, MC.teal, const ReadingLabScreen()),
+      _s(context, Img.speak, 'المحادثة', Icons.mic_rounded, MC.teal, const SpeakScreen()),
+      _s(context, Img.writing, 'الكتابة', Icons.edit_rounded, MC.goldDeep, const WriteScreen()),
+    ]),
+    ('٣ · تدريب إضافي', [
+      _s(context, Img.pronounce, 'النطق', Icons.graphic_eq_rounded, MC.violet, const PronounceScreen()),
+      _s(context, 'art:sounds', 'الأصوات', Icons.record_voice_over_rounded, MC.teal, const SoundsScreen()),
+      _s(context, Img.stories, 'القصص والأفلام', Icons.auto_stories_rounded, MC.violet, const StoriesScreen()),
+      _s(context, 'art:podcast', 'البودكاست', Icons.podcasts_rounded, MC.plum, const PodcastScreen()),
+      _s(context, 'art:labs', 'مختبرات مدى', Icons.science_rounded, MC.teal, const LabsHub()),
+      _s(context, Img.reading, 'مختبر سُهيل', Icons.science_rounded, MC.coral, const StudioScreen()),
+      _s(context, 'art:theater', 'مسرح مدى', Icons.theater_comedy_rounded, MC.violet, const TheaterHub()),
+      _s(context, 'art:call', 'مكالمة سُهيل', Icons.call_rounded, const Color(0xFF22B07D), const CallScreen(scenario: Scenario('free', 'مكالمة سُهيل', 'a free, friendly phone call about anything the learner wants; ask them what they want to talk about and follow their lead', "Hi! It's Suhail. I'm so happy you called. How's your day going?"))),
+      _s(context, 'art:life', 'مواقف الحياة', Icons.flight_takeoff_rounded, const Color(0xFF3D7BFF), const LifeScenariosScreen()),
+      _s(context, 'art:integrated', 'مهام متكاملة', Icons.hub_rounded, MC.deep, const IntegratedScreen()),
+      _s(context, 'art:handwrite', 'الكتابة باليد', Icons.draw_rounded, const Color(0xFFB04BE0), const HandwriteScreen()),
+      _s(context, Img.account, 'إنجليزية العمل', Icons.business_center_rounded, MC.goldDeep, const ProfessionalScreen()),
+    ]),
+    ('٤ · الامتحانات', [
+      _s(context, Img.ielts, 'الآيلتس', Icons.workspace_premium_rounded, MC.goldDeep, const IeltsHub()),
+      _s(context, 'art:ieltsplan', 'خطة الآيلتس', Icons.flag_rounded, const Color(0xFFE5484D), const IeltsPlanScreen()),
+      _s(context, 'art:examsim', 'محاكاة الامتحانات', Icons.school_rounded, MC.violet, const ExamPickHub()),
+      _s(context, Img.placement, 'الاختبارات', Icons.fact_check_rounded, MC.coral, const TestsScreen()),
+      _s(context, 'art:testmaker', 'صانع الاختبارات', Icons.assignment_rounded, MC.teal, const TestMakerScreen()),
+    ]),
+    ('٥ · العب واستكشف', [
       _s(context, 'art:funpark', 'مدينة الألعاب', Icons.toys_rounded, MC.coral, const FunPark()),
+      _s(context, Img.growth, 'الألعاب', Icons.sports_esports_rounded, const Color(0xFFFF6A1A), const GamesScreen()),
       _s(context, 'art:world', 'عوالم مدى', Icons.public_rounded, const Color(0xFF2E9BEA), const WorldHub()),
       _s(context, 'art:lens', 'عدسة مدى', Icons.center_focus_strong_rounded, const Color(0xFF14A3B8), const LensHub()),
       _s(context, 'art:characters', 'شخصيات مدى', Icons.diversity_3_rounded, MC.coral, const CharactersHub()),
       _s(context, 'art:careers', 'محاكاة المهن', Icons.business_center_rounded, const Color(0xFF3D7BFF), const CareerHub()),
       _s(context, 'art:explorer', 'المستكشف', Icons.explore_rounded, const Color(0xFFFF8A3D), const ExplorerHub()),
-      _s(context, 'art:insights', 'ذكاء التعلّم', Icons.psychology_rounded, MC.violet, const InsightsHub()),
-    ]),
-    ('المهارات', [
-      _s(context, Img.speak, 'المحادثة', Icons.mic_rounded, MC.teal, const SpeakScreen()),
-      _s(context, Img.listen, 'الاستماع', Icons.headphones_rounded, MC.deep, const ListenScreen()),
-      _s(context, 'art:theater', 'مسرح مدى', Icons.theater_comedy_rounded, MC.violet, const TheaterHub()),
-      _s(context, Img.writing, 'الكتابة', Icons.edit_rounded, MC.goldDeep, const WriteScreen()),
-      _s(context, Img.pronounce, 'النطق', Icons.graphic_eq_rounded, MC.violet, const PronounceScreen()),
-      _s(context, 'art:sounds', 'الأصوات', Icons.record_voice_over_rounded, MC.teal, const SoundsScreen()),
-      _s(context, 'art:integrated', 'مهام متكاملة', Icons.hub_rounded, MC.deep, const IntegratedScreen()),
-      _s(context, Img.account, 'إنجليزية العمل', Icons.business_center_rounded, MC.goldDeep, const ProfessionalScreen()),
-      _s(context, 'art:call', 'مكالمة سُهيل', Icons.call_rounded, const Color(0xFF22B07D), const CallScreen(scenario: Scenario('free', 'مكالمة سُهيل', 'a free, friendly phone call about anything the learner wants; ask them what they want to talk about and follow their lead', "Hi! It's Suhail. I'm so happy you called. How's your day going?"))),
-      _s(context, 'art:life', 'مواقف الحياة', Icons.flight_takeoff_rounded, const Color(0xFF3D7BFF), const LifeScenariosScreen()),
-      _s(context, 'art:handwrite', 'الكتابة باليد', Icons.draw_rounded, const Color(0xFFB04BE0), const HandwriteScreen()),
-    ]),
-    ('اللغة', [
-      _s(context, Img.grammar, 'القواعد', Icons.account_tree_rounded, MC.teal, const GrammarScreen()),
-      _s(context, Img.vocab, 'المفردات', Icons.style_rounded, MC.coral, const VocabScreen()),
-      _s(context, Img.leaf, 'المراجعة', Icons.replay_circle_filled_rounded, MC.mint, const ReviewScreen(), badge: due > 0 ? '$due' : null),
-      _s(context, Img.reading, 'مختبر سُهيل', Icons.science_rounded, MC.coral, const StudioScreen()),
-    ]),
-    ('القراءة والاستماع', [
-      _s(context, Img.stories, 'القصص والأفلام', Icons.auto_stories_rounded, MC.violet, const StoriesScreen()),
-      _s(context, 'art:reading', 'القراءة', Icons.menu_book_rounded, MC.teal, const ReadingLabScreen()),
-      _s(context, 'art:podcast', 'البودكاست', Icons.podcasts_rounded, MC.plum, const PodcastScreen()),
-    ]),
-    ('الامتحانات', [
-      _s(context, Img.ielts, 'الآيلتس', Icons.workspace_premium_rounded, MC.goldDeep, const IeltsHub()),
-      _s(context, 'art:examsim', 'محاكاة الامتحانات', Icons.school_rounded, MC.violet, const ExamPickHub()),
-      _s(context, Img.placement, 'الاختبارات', Icons.fact_check_rounded, MC.coral, const TestsScreen()),
-      _s(context, 'art:ieltsplan', 'خطة الآيلتس', Icons.flag_rounded, const Color(0xFFE5484D), const IeltsPlanScreen()),
-      _s(context, 'art:testmaker', 'صانع الاختبارات', Icons.assignment_rounded, MC.teal, const TestMakerScreen()),
-    ]),
-    ('الألعاب والمجتمع', [
-      _s(context, Img.growth, 'الألعاب', Icons.sports_esports_rounded, const Color(0xFFFF6A1A), const GamesScreen()),
       _s(context, 'art:events', 'الفعاليات', Icons.celebration_rounded, MC.goldDeep, const EventsScreen(), badge: activeEvents().isNotEmpty ? 'جارية' : null),
       _s(context, 'art:community', 'المجتمع', Icons.public_rounded, MC.coral, const CommunityScreen()),
       _s(context, Img.boyFull, 'ركن الصغار', Icons.child_care_rounded, MC.peach, const KidsScreen()),
     ]),
+    ('٦ · تابع تقدّمك', [
+      _s(context, 'art:progress', 'التقدّم', Icons.insights_rounded, MC.violet, const ProgressScreen()),
+      _s(context, 'art:insights', 'ذكاء التعلّم', Icons.psychology_rounded, MC.violet, const InsightsHub()),
+      _s(context, 'art:calendar', 'التقويم', Icons.calendar_month_rounded, MC.coral, const CalendarScreen()),
+      _s(context, 'art:notes', 'الملاحظات', Icons.edit_note_rounded, MC.peach, const NotesScreen()),
+      _s(context, Img.homeBanner, 'المسارات', Icons.map_rounded, MC.deep, const LearningPathScreen()),
+    ]),
   ];
 }
+
+/// وصف كل جزء: متى تستعمله
+const learnPartHints = {
+  '١ · ابدأ هنا': 'كل يوم: افتح «خطة اليوم» أو «رحلتي» واضغط «ابدأ». هذا هو طريقك الأساسي من أول المستوى إلى آخره.',
+  '٢ · المهارات الست': 'دروس كل مهارة على حدة، حين تريد التعمّق في مهارة بعينها.',
+  '٣ · تدريب إضافي': 'تمارين إضافية بعد خطة اليوم، أو حين يقترح عليك المرشد مهارة ضعيفة.',
+  '٤ · الامتحانات': 'حين تستعد لامتحان رسمي أو تريد قياس مستواك.',
+  '٥ · العب واستكشف': 'للمتعة والمكافأة بعد الدرس، وللصغار.',
+  '٦ · تابع تقدّمك': 'مرة في الأسبوع: راجع تقدّمك وعدّل خطتك.',
+};
 
 Section _find(BuildContext context, String title) => learnParts(context).expand((p) => p.$2).firstWhere((s) => s.title == title);
 
 /// اختصارات الصفحة الرئيسية: ثمانية أقسام بنفس المقاس
 List<Section> homeSections(BuildContext context) => [
-      for (final n in const ['المسارات', 'المحادثة', 'القواعد', 'المفردات', 'المراجعة', 'القصص والأفلام', 'الألعاب', 'إنجليزية العمل']) _find(context, n),
+      for (final n in const ['رحلتي', 'خطة اليوم', 'المراجعة', 'المحادثة', 'القواعد', 'المفردات', 'القصص والأفلام', 'مدينة الألعاب']) _find(context, n),
     ];
 
 /// صفحة الآيلتس: كل محتوى الامتحان في مكان واحد

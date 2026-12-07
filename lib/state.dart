@@ -274,6 +274,8 @@ class AppState extends ChangeNotifier {
   List<Map<String, dynamic>> history = []; // نتايج الكتابة والكلام
   List<String> doneLessons = []; // دروس القواعد المكتملة
   Map<String, String> cache = {}; // ذاكرة لردود الذكاء الاصطناعي (دروس القواعد، القاموس)
+  Map<String, int> journey = {}; // تقدّم «رحلتي»: مفتاح الخطوة ← الدرجة
+  Map<String, dynamic> journeyCfg = {}; // إعدادات الخطة: الدقائق والأيام
   Map<String, int> xpLog = {}; // نقاط كل يوم (للرسوم البيانية)
   List<Map<String, dynamic>> mistakes = []; // سجل الأخطاء: {t: نوع, w: الخطأ, r: الصواب, n: ملاحظة, d: يوم}
   Map<String, Map<String, dynamic>> srs = {}; // التكرار المتباعد: كلمة → {b: الصندوق, d: موعد المراجعة}
@@ -351,6 +353,9 @@ class AppState extends ChangeNotifier {
         srs = {for (final e in sr.entries) if (e.value is Map) '${e.key}': Map<String, dynamic>.from(e.value as Map)};
         final c = (m['cache'] as Map?) ?? {};
         cache = {for (final e in c.entries) '${e.key}': '${e.value}'};
+        final jr = (m['journey'] as Map?) ?? {};
+        journey = {for (final e in jr.entries) '${e.key}': (e.value as num?)?.toInt() ?? 0};
+        journeyCfg = Map<String, dynamic>.from((m['journeyCfg'] as Map?) ?? {});
         skillLog = _maps(m['skillLog']);
         tests = _maps(m['tests']);
         final ac = (m['activity'] as Map?) ?? {};
@@ -406,6 +411,8 @@ class AppState extends ChangeNotifier {
         'history': history,
         'doneLessons': doneLessons,
         'cache': cache,
+        'journey': journey,
+        'journeyCfg': journeyCfg,
         'xpLog': xpLog,
         'mistakes': mistakes,
         'srs': srs,
@@ -540,6 +547,19 @@ class AppState extends ChangeNotifier {
     while (cache.length > 120) {
       cache.remove(cache.keys.first);
     }
+    _save();
+  }
+
+  /// يسجّل خطوة من «رحلتي» (يحتفظ بأفضل درجة)
+  void journeyDone(String key, int score) {
+    if (score > (journey[key] ?? -1)) journey[key] = score;
+    notifyListeners();
+    _save();
+  }
+
+  void setJourneyCfg(String k, Object v) {
+    journeyCfg[k] = v;
+    notifyListeners();
     _save();
   }
 

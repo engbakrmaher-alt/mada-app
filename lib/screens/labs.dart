@@ -138,7 +138,11 @@ class LabsHub extends StatelessWidget {
 
 class LabScreen extends StatefulWidget {
   final Lab lab;
-  const LabScreen({super.key, required this.lab});
+  /// يُستدعى مرة واحدة بعد الإجابة عن كل الأسئلة (النسبة المئوية) — تستعمله «رحلتي»
+  final void Function(int pct)? onComplete;
+  /// يبدأ التوليد فورًا دون انتظار ضغط الزر (حين لا توجد مدخلات)
+  final bool autoStart;
+  const LabScreen({super.key, required this.lab, this.onComplete, this.autoStart = false});
   @override
   State<LabScreen> createState() => _LabScreenState();
 }
@@ -151,6 +155,24 @@ class _LabScreenState extends State<LabScreen> {
   String err = '';
   Map? res;
   final picks = <int, int>{};
+  bool _reported = false;
+
+  @override
+  void initState() {
+    super.initState();
+    if (widget.autoStart) WidgetsBinding.instance.addPostFrameCallback((_) => _run());
+  }
+
+  void _maybeComplete(List<Map> qs) {
+    if (_reported || widget.onComplete == null || qs.isEmpty || picks.length < qs.length) return;
+    _reported = true;
+    var ok = 0;
+    for (final (i, q) in qs.indexed) {
+      if (picks[i] == (q['answer'] as num?)?.toInt()) ok++;
+    }
+    widget.onComplete!((ok * 100 / qs.length).round());
+  }
+
   // وضع الاستماع
   final notes = TextEditingController();
   late double rate = widget.lab.rate;
@@ -431,6 +453,7 @@ class _LabScreenState extends State<LabScreen> {
                         : () {
                             setState(() => picks[i] = k);
                             if (k == (q['answer'] as num?)?.toInt()) AppScope.read(context).addXp(1);
+                            _maybeComplete(qs);
                           },
                     child: En('$o'),
                   ),

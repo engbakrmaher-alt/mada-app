@@ -333,3 +333,7 @@ Use the sentence "I didn't say she stole my money" and one more short sentence. 
 Write 5 questions: given a context in English, which stressed version fits? $_schema''',
   ),
 ];
+
+/// للاستعمال من «رحلتي»: قالب الإخراج ووصف المستوى
+String labSchema() => _schema;
+String labLevel(String level) => _lvl(level);

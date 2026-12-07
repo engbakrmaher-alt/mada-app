@@ -710,7 +710,8 @@ const _pictures = [Img.homeBanner, Img.speak, Img.listen, Img.reading, Img.stori
 
 class SpeakTaskScreen extends StatefulWidget {
   final SpeakTask task;
-  const SpeakTaskScreen({super.key, required this.task});
+  final void Function(int score)? onScore; // تستعمله «رحلتي»
+  const SpeakTaskScreen({super.key, required this.task, this.onScore});
   @override
   State<SpeakTaskScreen> createState() => _SpeakTaskScreenState();
 }
@@ -764,6 +765,7 @@ Return ONLY JSON: {"score":0-100,"good_ar":["what they did well, in Modern Stand
         res = r;
         final sc = (r['score'] as num?)?.round() ?? 50;
         s.logSkill('speak', sc, widget.task.id);
+        widget.onScore?.call(sc);
         s.addXp(5);
         s.track('speak');
         SpeechLog.add(SpeechEntry(DateTime.now(), f.$1, f.$2, text.split(' ').length, sc, widget.task.id, text.length > 240 ? text.substring(0, 240) : text));
