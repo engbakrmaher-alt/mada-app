@@ -187,7 +187,7 @@ class _TheaterHubState extends State<TheaterHub> {
             borderRadius: BorderRadius.circular(20),
             child: ListTile(
               onTap: () => _open(s),
-              leading: Text(s.emoji, style: const TextStyle(fontSize: 30)),
+              leading: AnimatedEmoji(s.emoji, size: 30),
               title: Text(s.titleAr.isEmpty ? s.title : s.titleAr, style: const TextStyle(fontWeight: FontWeight.w800)),
               subtitle: Text('${s.title} · ${s.level.toUpperCase()} · ${s.roles.length} ${tr('أدوار')}', textDirection: TextDirection.ltr),
               trailing: best[s.id] != null

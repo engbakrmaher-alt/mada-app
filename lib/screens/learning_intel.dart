@@ -174,7 +174,7 @@ class InsightsHub extends StatelessWidget {
             color: Colors.white,
             borderRadius: BorderRadius.circular(20),
             child: ListTile(
-              leading: Text(t.$1, style: const TextStyle(fontSize: 28)),
+              leading: AnimatedEmoji(t.$1, size: 28),
               title: Tx(t.$2, style: const TextStyle(fontWeight: FontWeight.w800)),
               subtitle: Tx(t.$3),
               onTap: () => openPage(context, t.$2, t.$4),
@@ -251,7 +251,7 @@ class LearningDnaScreen extends StatelessWidget {
   }
 
   Widget _trait(String e, String t, String v) => Card(
-        child: ListTile(leading: Text(e, style: const TextStyle(fontSize: 26)), title: Tx(t, style: const TextStyle(fontWeight: FontWeight.w800)), subtitle: Tx(v)),
+        child: ListTile(leading: AnimatedEmoji(e, size: 26), title: Tx(t, style: const TextStyle(fontWeight: FontWeight.w800)), subtitle: Tx(v)),
       );
 }
 

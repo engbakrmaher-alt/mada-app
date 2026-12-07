@@ -67,7 +67,7 @@ class LabsHub extends StatelessWidget {
                 height: 56,
                 alignment: Alignment.center,
                 decoration: BoxDecoration(shape: BoxShape.circle, color: c.withValues(alpha: 0.14)),
-                child: Text(emoji, style: const TextStyle(fontSize: 28)),
+                child: AnimatedEmoji(emoji, size: 28),
               ),
               const SizedBox(height: 8),
               Tx(title, textAlign: TextAlign.center, maxLines: 2, style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 13.5)),
@@ -294,7 +294,7 @@ class _LabScreenState extends State<LabScreen> {
       Panel(
         child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
           Row(children: [
-            Text(lab.emoji, style: const TextStyle(fontSize: 34)),
+            AnimatedEmoji(lab.emoji, size: 34),
             const SizedBox(width: 10),
             Expanded(child: Tx(lab.title, style: display(20))),
           ]),

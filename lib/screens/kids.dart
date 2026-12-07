@@ -153,7 +153,7 @@ class KidsScreen extends StatelessWidget {
             padding: const EdgeInsets.all(16),
             decoration: BoxDecoration(color: c.withValues(alpha: 0.14), borderRadius: BorderRadius.circular(28)),
             child: Column(mainAxisSize: MainAxisSize.min, children: [
-              Text(emoji, style: const TextStyle(fontSize: 46)),
+              AnimatedEmoji(emoji, size: 46),
               const SizedBox(height: 6),
               Text(title, textAlign: TextAlign.center, style: display(17, weight: FontWeight.w800)),
               Text(sub, textAlign: TextAlign.center, style: const TextStyle(color: MC.muted, fontSize: 12)),

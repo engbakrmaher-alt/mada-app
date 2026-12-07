@@ -52,7 +52,7 @@ class CareerHub extends StatelessWidget {
                           height: 58,
                           alignment: Alignment.center,
                           decoration: BoxDecoration(shape: BoxShape.circle, color: s.color.withValues(alpha: 0.15)),
-                          child: Text(s.emoji, style: const TextStyle(fontSize: 30)),
+                          child: AnimatedEmoji(s.emoji, size: 30),
                         ),
                         const SizedBox(height: 8),
                         Tx(s.title, textAlign: TextAlign.center, maxLines: 2, style: const TextStyle(fontWeight: FontWeight.w800)),
@@ -185,7 +185,7 @@ Write a short performance report. Return ONLY JSON: {"score":0-100,"summary_ar":
       Panel(
         child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
           Row(children: [
-            Text(sim.emoji, style: const TextStyle(fontSize: 34)),
+            AnimatedEmoji(sim.emoji, size: 34),
             const SizedBox(width: 10),
             Expanded(child: Tx(sim.title, style: display(19))),
             Text('${round.clamp(0, rounds)} / $rounds', style: display(15, color: sim.color)),

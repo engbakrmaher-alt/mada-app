@@ -899,3 +899,39 @@ int? answerIndex(Map q) {
   final i = opts.indexWhere((o) => '$o'.trim().toLowerCase() == s.toLowerCase());
   return i < 0 ? null : i;
 }
+
+
+/// رمز تعبيري متحرك (يطفو ويتمايل) لبطاقات الأقسام والقوائم
+class AnimatedEmoji extends StatefulWidget {
+  final String emoji;
+  final double size;
+  const AnimatedEmoji(this.emoji, {super.key, this.size = 28});
+  @override
+  State<AnimatedEmoji> createState() => _AnimatedEmojiState();
+}
+
+class _AnimatedEmojiState extends State<AnimatedEmoji> with SingleTickerProviderStateMixin {
+  late final AnimationController a = AnimationController(vsync: this, duration: Duration(milliseconds: 1800 + (widget.emoji.hashCode % 7) * 170))..repeat(reverse: true);
+
+  @override
+  void dispose() {
+    a.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    if (MediaQuery.of(context).disableAnimations) return Text(widget.emoji, style: TextStyle(fontSize: widget.size));
+    return AnimatedBuilder(
+      animation: a,
+      builder: (context, child) {
+        final v = Curves.easeInOut.transform(a.value);
+        return Transform.translate(
+          offset: Offset(0, -v * widget.size * 0.12),
+          child: Transform.rotate(angle: (v - 0.5) * 0.18, child: Transform.scale(scale: 0.96 + v * 0.08, child: child)),
+        );
+      },
+      child: Text(widget.emoji, style: TextStyle(fontSize: widget.size)),
+    );
+  }
+}

@@ -278,8 +278,55 @@ class _SectionArtState extends State<SectionArt> with SingleTickerProviderStateM
     final spec = artSpecs[widget.image];
     final on = spec != null && AppScope.of(context).settings.animArt && !MediaQuery.of(context).disableAnimations;
     if (!on) {
-      _c?.stop();
-      return Image.asset(widget.image, fit: widget.fit, alignment: widget.alignment, filterQuality: FilterQuality.medium);
+      final anim = AppScope.of(context).settings.animArt && !MediaQuery.of(context).disableAnimations;
+      final img = Image.asset(widget.image, fit: widget.fit, alignment: widget.alignment, filterQuality: FilterQuality.medium);
+      if (!anim) {
+        _c?.stop();
+        return img;
+      }
+      // صورة بلا طبقات حركة: نحرّكها بحركة «كاميرا» ناعمة وبريق يمرّ عليها
+      final c = _c ??= AnimationController(vsync: this, duration: const Duration(seconds: 12));
+      if (!c.isAnimating) c.repeat();
+      return RepaintBoundary(
+        child: ClipRect(
+          child: AnimatedBuilder(
+            animation: c,
+            builder: (context, child) {
+              final a = c.value * 2 * math.pi;
+              return Stack(fit: StackFit.expand, children: [
+                Transform.scale(
+                  scale: 1.06 + math.sin(a) * 0.04,
+                  child: Transform.translate(offset: Offset(math.sin(a) * 6, math.cos(a) * 4), child: child),
+                ),
+                // بريق قطري يعبر الصورة
+                IgnorePointer(
+                  child: FractionalTranslation(
+                    translation: Offset(-1.5 + (c.value * 2 % 1) * 3, 0),
+                    child: Transform.rotate(
+                      angle: 0.4,
+                      child: Container(
+                        decoration: BoxDecoration(
+                          gradient: LinearGradient(colors: [Colors.white.withValues(alpha: 0), Colors.white.withValues(alpha: 0.22), Colors.white.withValues(alpha: 0)]),
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+                for (var k = 0; k < 4; k++)
+                  Positioned.fill(
+                    child: IgnorePointer(
+                      child: Align(
+                        alignment: Alignment(math.sin(a * (k + 1) * 0.5 + k) * 0.85, math.cos(a * 0.5 + k * 1.7) * 0.85),
+                        child: Opacity(opacity: (0.35 + 0.55 * (math.sin(a * 2 + k) + 1) / 2).clamp(0.0, 1.0), child: const Text('✨', style: TextStyle(fontSize: 14))),
+                      ),
+                    ),
+                  ),
+              ]);
+            },
+            child: img,
+          ),
+        ),
+      );
     }
     final c = _c ??= AnimationController(vsync: this, duration: const Duration(seconds: 12));
     if (!c.isAnimating) c.repeat();

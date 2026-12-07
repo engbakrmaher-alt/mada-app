@@ -387,7 +387,7 @@ class _WorldHubState extends State<WorldHub> with SingleTickerProviderStateMixin
         for (final z in mine)
           Card(
             child: ListTile(
-              leading: Text(z.emoji, style: const TextStyle(fontSize: 28)),
+              leading: AnimatedEmoji(z.emoji, size: 28),
               title: Text(z.title, style: const TextStyle(fontWeight: FontWeight.w800)),
               subtitle: Text('${z.en} · ${z.objects.length} ${tr('عناصر')}'),
               onTap: () => openPage(context, z.title, ZoneScreen(zone: z)),

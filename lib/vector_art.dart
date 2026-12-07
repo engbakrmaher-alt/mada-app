@@ -83,6 +83,8 @@ final Map<String, VScene> vscenes = {
       orbit: [Icons.flag_rounded, Icons.school_rounded, Icons.emoji_events_rounded]),
   'dayplan': const VScene([Color(0xFFFFF1C9), Color(0xFFFFE3F1)], Icons.today_rounded, Color(0xFFFF5FA8), 'pulse', 'sparkles',
       orbit: [Icons.timer_rounded, Icons.check_circle_rounded, Icons.wb_sunny_rounded]),
+  'world3d': const VScene([Color(0xFF2B2A5C), Color(0xFF7C5CFF)], Icons.view_in_ar_rounded, Color(0xFFFFC94D), 'spin', 'sparkles',
+      orbit: [Icons.public_rounded, Icons.pets_rounded, Icons.rocket_launch_rounded]),
   'account': const VScene([Color(0xFFE9E3FF), Color(0xFFFFE9DC)], Icons.emoji_events_rounded, Color(0xFFFF9F1C), 'swing', 'sparkles'),
   for (var i = 0; i < _levels.length; i++)
     'lvl$i': VScene([_lvlColors[i][0], _lvlColors[i][1]], null, _lvlColors[i][2], 'pulse', 'stairs', label: _levels[i], step: i),

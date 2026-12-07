@@ -1,6 +1,9 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:flutter/painting.dart' show Color;
 import 'package:lisan/diff.dart';
 import 'package:lisan/extras.dart';
+import 'package:lisan/three/engine.dart';
+import 'package:lisan/three/models.dart';
 import 'package:lisan/widgets.dart' show answerIndex;
 import 'package:lisan/journey.dart';
 import 'package:lisan/journey_data.dart';
@@ -384,5 +387,39 @@ void main() {
     expect(answerIndex({'answer': 'B', 'options': opts}), 1);
     expect(answerIndex({'answer': 'حرف', 'options': opts}), 1);
     expect(answerIndex({'answer': null, 'options': opts}), isNull);
+  });
+
+  group('الإصدار 0.24: المحرّك ثلاثي الأبعاد', () {
+    test('الدوران يحفظ الطول', () {
+      const v = V3(1, 2, 3);
+      expect(v.rotY(1.2).length, closeTo(v.length, 1e-9));
+      expect(v.rotX(0.7).rotZ(2).length, closeTo(v.length, 1e-9));
+      expect(const V3(1, 0, 0).cross(const V3(0, 1, 0)).z, 1);
+    });
+
+    test('الأشكال الأساسية والدمج', () {
+      final b = box(1, 1, 1, const Color(0xFF000000));
+      expect(b.v.length, 8);
+      expect(b.t.length, 12);
+      final m = Mesh.merge([b, b]);
+      expect(m.v.length, 16);
+      expect(m.t.last.a, greaterThanOrEqualTo(8));
+      final s = sphere(1, const Color(0xFF000000), seg: 8, rings: 6);
+      for (final p in s.v) {
+        expect(p.length, closeTo(1, 1e-9));
+      }
+    });
+
+    test('المشاهد تحتوي أجزاء بأسماء', () {
+      expect(roomScene().parts.where((p) => p.en.isNotEmpty).length, greaterThanOrEqualTo(8));
+      expect(zooScene().parts.where((p) => p.en.isNotEmpty).length, zooAnimals.length);
+      expect(spaceScene().parts.any((p) => p.id == 'earth'), isTrue);
+      expect(bodyScene().parts.any((p) => p.id == 'eyes'), isTrue);
+      for (final a in zooAnimals) {
+        expect(animalMesh(a.$1).t, isNotEmpty, reason: a.$1);
+      }
+      final arm = humanParts(looks['suhail']!).firstWhere((p) => p.id == 'armR');
+      expect(arm.meshAt!(1.0).v.length, arm.mesh.v.length);
+    });
   });
 }

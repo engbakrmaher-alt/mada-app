@@ -1,3 +1,4 @@
+import 'screens/world3d.dart' show Worlds3DHub;
 import 'screens/journey.dart';
 import 'screens/kids_play.dart' show FunPark;
 import 'screens/world.dart';
@@ -96,6 +97,7 @@ List<(String, List<Section>)> learnParts(BuildContext context) {
       _s(context, 'art:testmaker', 'صانع الاختبارات', Icons.assignment_rounded, MC.teal, const TestMakerScreen()),
     ]),
     ('٥ · العب واستكشف', [
+      _s(context, 'art:world3d', 'عوالم ثلاثية الأبعاد', Icons.view_in_ar_rounded, MC.violet, const Worlds3DHub()),
       _s(context, 'art:funpark', 'مدينة الألعاب', Icons.toys_rounded, MC.coral, const FunPark()),
       _s(context, Img.growth, 'الألعاب', Icons.sports_esports_rounded, const Color(0xFFFF6A1A), const GamesScreen()),
       _s(context, 'art:world', 'عوالم مدى', Icons.public_rounded, const Color(0xFF2E9BEA), const WorldHub()),
@@ -131,7 +133,7 @@ Section _find(BuildContext context, String title) => learnParts(context).expand(
 
 /// اختصارات الصفحة الرئيسية: ثمانية أقسام بنفس المقاس
 List<Section> homeSections(BuildContext context) => [
-      for (final n in const ['رحلتي', 'خطة اليوم', 'المراجعة', 'المحادثة', 'القواعد', 'المفردات', 'القصص والأفلام', 'مدينة الألعاب']) _find(context, n),
+      for (final n in const ['رحلتي', 'خطة اليوم', 'المراجعة', 'المحادثة', 'القواعد', 'المفردات', 'عوالم ثلاثية الأبعاد', 'مدينة الألعاب']) _find(context, n),
     ];
 
 /// صفحة الآيلتس: كل محتوى الامتحان في مكان واحد

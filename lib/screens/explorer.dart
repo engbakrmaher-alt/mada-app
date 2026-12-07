@@ -36,7 +36,7 @@ class ExplorerHub extends StatelessWidget {
             borderRadius: BorderRadius.circular(22),
             child: ListTile(
               contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
-              leading: Text(t.$1, style: const TextStyle(fontSize: 34)),
+              leading: AnimatedEmoji(t.$1, size: 34),
               title: Tx(t.$2, style: const TextStyle(fontWeight: FontWeight.w900)),
               subtitle: Tx(t.$3),
               onTap: () => openPage(context, t.$2, t.$4),
@@ -584,7 +584,7 @@ class _GesturesScreenState extends State<GesturesScreen> {
           for (final g in gestures)
             Card(
               child: ListTile(
-                leading: Text(g.$1, style: const TextStyle(fontSize: 32)),
+                leading: AnimatedEmoji(g.$1, size: 32),
                 title: En(g.$3, style: const TextStyle(fontWeight: FontWeight.w800)),
                 subtitle: Text('${g.$2} · ${g.$4}'),
                 trailing: SpeakButton(g.$3),

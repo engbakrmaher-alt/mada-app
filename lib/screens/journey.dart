@@ -850,7 +850,7 @@ class DailyPlanScreen extends StatelessWidget {
                   color: checked ? MC.tealSoft : Colors.white,
                   borderRadius: BorderRadius.circular(18),
                   child: ListTile(
-                    leading: Text(it.emoji, style: const TextStyle(fontSize: 26)),
+                    leading: AnimatedEmoji(it.emoji, size: 26),
                     title: Tx(it.title, style: TextStyle(fontWeight: FontWeight.w800, decoration: checked ? TextDecoration.lineThrough : null)),
                     subtitle: Tx('الدقيقة $from ← ${from + it.minutes} · ${it.minutes} د'),
                     trailing: Icon(Icons.play_circle_fill_rounded, color: checked ? MC.teal : MC.violet, size: 30),

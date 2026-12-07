@@ -1,7 +1,7 @@
 name: lisan
 description: "Mada - learn English with AI, explained in Arabic."
 publish_to: 'none'
-version: 0.23.2+31
+version: 0.24.0+32
 
 environment:
   sdk: ^3.5.0
@@ -18,6 +18,8 @@ dependencies:
   shared_preferences: ^2.3.2
   flutter_tts: ^4.2.0
   audioplayers: ^6.1.0
+  camera: ^0.11.0
+  sensors_plus: ^6.1.0
   speech_to_text: ^7.0.0
   google_fonts: ^6.2.1
   flutter_svg: ^2.0.10
