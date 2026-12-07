@@ -806,7 +806,7 @@ Be respectful and avoid stereotypes: describe tendencies, and say clearly that i
                   padding: const EdgeInsets.only(top: 6),
                   child: OutlinedButton(
                     style: OutlinedButton.styleFrom(
-                      backgroundColor: pick == null ? null : (k == (q['answer'] as num?)?.toInt() ? MC.teal.withValues(alpha: 0.15) : (pick == k ? MC.coral.withValues(alpha: 0.12) : null)),
+                      backgroundColor: pick == null ? null : (k == answerIndex(q) ? MC.teal.withValues(alpha: 0.15) : (pick == k ? MC.coral.withValues(alpha: 0.12) : null)),
                     ),
                     onPressed: pick != null ? null : () => setState(() => pick = k),
                     child: En('$o'),

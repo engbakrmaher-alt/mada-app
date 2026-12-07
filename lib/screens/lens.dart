@@ -262,7 +262,7 @@ $_schema''', image: img);
                       alignment: AlignmentDirectional.centerStart,
                       backgroundColor: picks[i] == null
                           ? null
-                          : k == (q['answer'] as num?)?.toInt()
+                          : k == answerIndex(q)
                               ? MC.teal.withValues(alpha: 0.15)
                               : (picks[i] == k ? MC.coral.withValues(alpha: 0.12) : null),
                     ),
@@ -270,7 +270,7 @@ $_schema''', image: img);
                         ? null
                         : () {
                             setState(() => picks[i] = k);
-                            if (k == (q['answer'] as num?)?.toInt()) AppScope.read(context).addXp(1);
+                            if (k == answerIndex(q)) AppScope.read(context).addXp(1);
                           },
                     child: En('$o'),
                   ),

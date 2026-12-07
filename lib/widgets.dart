@@ -95,13 +95,19 @@ class En extends StatelessWidget {
   final TextAlign textAlign;
   const En(this.text, {super.key, this.style, this.textAlign = TextAlign.left});
   @override
-  Widget build(BuildContext context) => Directionality(
-        textDirection: TextDirection.ltr,
-        child: SizedBox(
-          width: double.infinity,
-          child: SelectableText(text, style: enText(16, weight: FontWeight.w400).merge(style), textAlign: textAlign),
-        ),
-      );
+  Widget build(BuildContext context) {
+    final st = enText(16, weight: FontWeight.w400).merge(style);
+    // داخل زر أو بطاقة قابلة للضغط: نص عادي حتى لا «يبتلع» النص الضغطة
+    // (كان النص القابل للتحديد يغطي الزر كله فلا تُسجَّل الإجابة)
+    final inTappable = context.findAncestorWidgetOfExactType<InkWell>() != null;
+    return Directionality(
+      textDirection: TextDirection.ltr,
+      child: SizedBox(
+        width: inTappable ? null : double.infinity,
+        child: inTappable ? Text(text, style: st, textAlign: textAlign) : SelectableText(text, style: st, textAlign: textAlign),
+      ),
+    );
+  }
 }
 
 class ErrorText extends StatelessWidget {
@@ -878,4 +884,18 @@ class _MicOrbState extends State<MicOrb> with SingleTickerProviderStateMixin {
       ],
     );
   }
+}
+
+/// رقم الإجابة الصحيحة في سؤال من الذكاء الاصطناعي، أيًّا كان شكلها:
+/// رقم، أو رقم نصي، أو حرف (A/B/C)، أو نص الخيار نفسه
+int? answerIndex(Map q) {
+  final a = q['answer'];
+  final opts = (q['options'] as List?) ?? const [];
+  if (a is num) return a.toInt();
+  final s = '${a ?? ''}'.trim();
+  final n = int.tryParse(s);
+  if (n != null) return n;
+  if (s.length == 1 && RegExp('[A-Da-d]').hasMatch(s)) return s.toUpperCase().codeUnitAt(0) - 65;
+  final i = opts.indexWhere((o) => '$o'.trim().toLowerCase() == s.toLowerCase());
+  return i < 0 ? null : i;
 }

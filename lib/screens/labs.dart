@@ -168,7 +168,7 @@ class _LabScreenState extends State<LabScreen> {
     _reported = true;
     var ok = 0;
     for (final (i, q) in qs.indexed) {
-      if (picks[i] == (q['answer'] as num?)?.toInt()) ok++;
+      if (picks[i] == answerIndex(q)) ok++;
     }
     widget.onComplete!((ok * 100 / qs.length).round());
   }
@@ -442,7 +442,7 @@ class _LabScreenState extends State<LabScreen> {
                       alignment: AlignmentDirectional.centerStart,
                       backgroundColor: picks[i] == null
                           ? null
-                          : k == (q['answer'] as num?)?.toInt()
+                          : k == answerIndex(q)
                               ? MC.teal.withValues(alpha: 0.15)
                               : k == picks[i]
                                   ? MC.coral.withValues(alpha: 0.12)
@@ -452,7 +452,7 @@ class _LabScreenState extends State<LabScreen> {
                         ? null
                         : () {
                             setState(() => picks[i] = k);
-                            if (k == (q['answer'] as num?)?.toInt()) AppScope.read(context).addXp(1);
+                            if (k == answerIndex(q)) AppScope.read(context).addXp(1);
                             _maybeComplete(qs);
                           },
                     child: En('$o'),

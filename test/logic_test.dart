@@ -1,6 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lisan/diff.dart';
 import 'package:lisan/extras.dart';
+import 'package:lisan/widgets.dart' show answerIndex;
 import 'package:lisan/journey.dart';
 import 'package:lisan/journey_data.dart';
 import 'package:lisan/placement_data.dart' show levelOrder;
@@ -374,5 +375,14 @@ void main() {
       expect(nextLevel('a2'), 'b1');
       expect(nextLevel('c2'), isNull);
     });
+  });
+
+  test('قراءة الإجابة الصحيحة بأي شكل', () {
+    const opts = ['صوت', 'حرف', 'كلمة'];
+    expect(answerIndex({'answer': 1, 'options': opts}), 1);
+    expect(answerIndex({'answer': '2', 'options': opts}), 2);
+    expect(answerIndex({'answer': 'B', 'options': opts}), 1);
+    expect(answerIndex({'answer': 'حرف', 'options': opts}), 1);
+    expect(answerIndex({'answer': null, 'options': opts}), isNull);
   });
 }

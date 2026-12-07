@@ -489,7 +489,7 @@ Return ONLY JSON: {"questions":[{"q":"question in English","options":["a","b","c
   void _answer(int k) {
     setState(() {
       pick = k;
-      if (k == (qs[i]['answer'] as num?)?.toInt()) right++;
+      if (k == answerIndex(qs[i])) right++;
     });
   }
 
@@ -530,7 +530,7 @@ Return ONLY JSON: {"questions":[{"q":"question in English","options":["a","b","c
       ]);
     }
     final q = qs[i];
-    final ans = (q['answer'] as num?)?.toInt();
+    final ans = answerIndex(q);
     return PageBody(children: [
       Tx(widget.title, style: display(17)),
       const SizedBox(height: 6),
