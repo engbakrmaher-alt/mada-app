@@ -1,3 +1,4 @@
+import 'dart:convert';
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
@@ -14,7 +15,7 @@ import '../widgets.dart';
 import 'certificates.dart';
 import 'grammar.dart';
 import 'kids_play.dart' show FunPark, Confetti;
-import 'labs.dart' show LabScreen;
+import 'labs.dart' show LabScreen, labInFlight;
 import 'listen.dart';
 import 'listen_speak.dart' show SpeakTask, SpeakTaskScreen;
 import 'reading_lab.dart';
@@ -34,21 +35,79 @@ String _lv(AppState s) => s.profile?.level ?? 'a1';
 int planMinutes(AppState s) => (s.journeyCfg['min'] as num?)?.toInt() ?? 30;
 int planDays(AppState s) => (s.journeyCfg['days'] as num?)?.toInt() ?? 5;
 
+// ------------------------------------------------------------------ محتوى الخطوات
+/// درس الخطوة (للكلمات والقاعدة والاستماع والقراءة)، أو null للخطوات الأخرى
+Lab? journeyLab(String lv, int u, int i) {
+  final unit = journeyUnits[lv]![u];
+  final st = journeySteps[i];
+  final title = '${st.$2} · ${unit.topicAr}';
+  final color = _stepColors[i % _stepColors.length];
+  final topic = '"${unit.topicEn}"', grammar = '"${unit.grammarEn}"';
+  Lab lab(String prompt, {bool listen = false}) =>
+      Lab(id: 'j_${st.$1}', title: title, emoji: st.$3, group: 'رحلتي', color: color, listen: listen, prompt: (v, c, l, w) => '${labLevel(lv)} $prompt\n${labSchema()}');
+  return switch (st.$1) {
+    'vocab' => lab('Unit topic: $topic. Teach the 8 most useful words and phrases for this topic at this level. In items give each one (en), its Arabic meaning (ar) and a short example sentence in note_ar. In text_en write a short text (40–120 words depending on level) that uses them. Write 5 short questions that check the meanings. Keep every field brief.'),
+    'grammar' => lab('Unit grammar: $grammar, practised through the topic $topic. In intro_ar explain the rule simply in Modern Standard Arabic (form + when to use it) in 3–4 sentences. In items give 5 short example sentences (en) with Arabic (ar) and a short note_ar. In text_en write a short paragraph (40–100 words) that uses the rule. Write 5 questions (choose the correct form). Put one common mistake Arabs make in tip_ar.'),
+    'listen' => lab('Write a natural dialogue about $topic that uses $grammar. Put it in text_en with one speaker per line ("Sara: ..." / "Tom: ..."), 6–12 short lines depending on level. In items list 4 key phrases. Write 5 short listening questions.', listen: true),
+    'read' => lab('Write an interesting reading text about $topic (60 words for Pre-A1/A1, up to 250 words for C1/C2) that naturally includes $grammar. Put it in text_en. In items list 5 new words with Arabic. Write 5 questions: main idea, details and one inference.'),
+    _ => null,
+  };
+}
+
+String journeyTestPrompt(String lv, int u) {
+  final unit = journeyUnits[lv]![u];
+  return 'Write a unit test for an Arab learner at CEFR ${lv.toUpperCase()}: 10 short multiple-choice questions. Half test vocabulary of the topic "${unit.topicEn}", half test the grammar "${unit.grammarEn}". Each has 3 options, one correct. Keep why_ar to one short sentence.';
+}
+
+const _quizJson = 'Return ONLY JSON: {"questions":[{"q":"question in English","options":["a","b","c"],"answer":0,"why_ar":"short explanation in Modern Standard Arabic"}]}';
+
+/// تجهيز الخطوتين القادمتين في الخلفية؛ فحين تضغط «ابدأ» يفتح الدرس فورًا
+final _prefetching = <String>{};
+void prefetchJourney(AppState s) {
+  if (s.settings.dataSaver) return;
+  final lv = _lv(s);
+  var cur = nextStep(s.journey, lv);
+  final units = journeyUnits[lv] ?? const [];
+  for (var n = 0; n < 2 && cur != null; n++) {
+    final (u, i) = cur;
+    final key = 'jr:${stepKey(lv, u, journeySteps[i].$1)}';
+    if (s.cache[key] == null && !_prefetching.contains(key)) {
+      final lab = journeyLab(lv, u, i);
+      final prompt = lab != null ? lab.prompt(const {}, '', lv, const []) : (journeySteps[i].$1 == 'test' ? '${journeyTestPrompt(lv, u)}\n$_quizJson' : null);
+      if (prompt != null) {
+        _prefetching.add(key);
+        final f = AiService(s.settings).askJson(prompt);
+        labInFlight[key] = f;
+        f.then((r) {
+          if (r is Map) s.putCache(key, jsonEncode(r));
+        }).catchError((_) {}).whenComplete(() {
+          _prefetching.remove(key);
+          labInFlight.remove(key);
+        });
+      }
+    }
+    cur = i + 1 < journeySteps.length ? (u, i + 1) : (u + 1 < units.length ? (u + 1, 0) : null);
+  }
+}
+
 // ------------------------------------------------------------------ تشغيل خطوة
 Future<void> runJourneyStep(BuildContext context, String lv, int u, int i) async {
   final s = AppScope.read(context);
   final unit = journeyUnits[lv]![u];
   final st = journeySteps[i];
   final key = stepKey(lv, u, st.$1);
+  final ck = 'jr:$key';
   final title = '${st.$2} · ${unit.topicAr}';
   final color = _stepColors[i % _stepColors.length];
   void done(int score) {
     s.journeyDone(key, score);
     s.track('journey');
+    prefetchJourney(s);
     if (st.$1 == 'test') {
       if (score >= journeyPass) {
         snack(context, 'أحسنت! نجحت في الوحدة بدرجة $score٪ ✓ وانفتحت الوحدة التالية');
       } else {
+        s.cache.remove(ck); // اختبار جديد في المحاولة التالية
         snack(context, 'درجتك $score٪. تحتاج $journeyPass٪ للنجاح؛ راجع كلمات الوحدة وقاعدتها ثم أعد الاختبار.');
       }
     } else {
@@ -56,35 +115,13 @@ Future<void> runJourneyStep(BuildContext context, String lv, int u, int i) async
     }
   }
 
-  final topic = '"${unit.topicEn}"', grammar = '"${unit.grammarEn}"';
-  Lab lab(String prompt, {bool listen = false}) =>
-      Lab(id: 'j_${st.$1}', title: title, emoji: st.$3, group: 'رحلتي', color: color, listen: listen, prompt: (v, c, l, w) => '${labLevel(lv)} $prompt\n${labSchema()}');
-
+  prefetchJourney(s);
+  final lab = journeyLab(lv, u, i);
+  if (lab != null) {
+    await openPage(context, title, LabScreen(autoStart: true, onComplete: done, lab: lab, cacheKey: ck));
+    return;
+  }
   switch (st.$1) {
-    case 'vocab':
-      await openPage(context, title, LabScreen(
-        autoStart: true,
-        onComplete: done,
-        lab: lab('Unit topic: $topic. Teach the 10 most useful words and phrases for this topic at this level. In items give each one (en), its Arabic meaning (ar) and an example sentence in note_ar. In text_en write a short text (60–150 words depending on level) that uses them. Write 5 questions that check the meanings.'),
-      ));
-    case 'grammar':
-      await openPage(context, title, LabScreen(
-        autoStart: true,
-        onComplete: done,
-        lab: lab('Unit grammar: $grammar, practised through the topic $topic. In intro_ar explain the rule simply in Modern Standard Arabic (form + when to use it). In items give 6 example sentences (en) with Arabic (ar) and a short note_ar about the form. In text_en write a short paragraph on the topic that uses the rule several times. Write 6 questions (choose the correct form). Put a common mistake Arabs make in tip_ar.'),
-      ));
-    case 'listen':
-      await openPage(context, title, LabScreen(
-        autoStart: true,
-        onComplete: done,
-        lab: lab('Write a natural dialogue or short talk about $topic that uses $grammar. Put it in text_en with one speaker per line ("Sara: ..." / "Tom: ..."), length suited to the level (6–16 lines). In items list 5 key phrases. Write 5 listening questions about details and the main idea.', listen: true),
-      ));
-    case 'read':
-      await openPage(context, title, LabScreen(
-        autoStart: true,
-        onComplete: done,
-        lab: lab('Write an interesting reading text about $topic (80 words for Pre-A1/A1, up to 350 words for C1/C2) that naturally includes $grammar. Put it in text_en. In items list 6 new words with Arabic. Write 5 questions: main idea, details and one inference.'),
-      ));
     case 'speak':
       final secs = {'pa1': 20, 'a1': 30, 'a2': 40, 'b1': 60, 'b2': 75, 'c1': 90, 'c2': 90}[lv] ?? 45;
       await openPage(context, title, SpeakTaskScreen(
@@ -110,7 +147,8 @@ Future<void> runJourneyStep(BuildContext context, String lv, int u, int i) async
       await openPage(context, title, JourneyQuizScreen(
         title: 'اختبار الوحدة: ${unit.topicAr}',
         count: 10,
-        prompt: 'Write a unit test for an Arab learner at CEFR ${lv.toUpperCase()}: 10 multiple-choice questions. Half test vocabulary of the topic $topic, half test the grammar $grammar. Each has 3–4 options, one correct.',
+        cacheKey: ck,
+        prompt: journeyTestPrompt(lv, u),
         onResult: done,
       ));
   }
@@ -125,6 +163,15 @@ class JourneyCard extends StatefulWidget {
 
 class _JourneyCardState extends State<JourneyCard> with SingleTickerProviderStateMixin {
   late final AnimationController a = AnimationController(vsync: this, duration: const Duration(seconds: 2))..repeat(reverse: true);
+
+  @override
+  void initState() {
+    super.initState();
+    // جهّز الدرس القادم في الخلفية من الآن
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) prefetchJourney(AppScope.read(context));
+    });
+  }
 
   @override
   void dispose() {
@@ -450,7 +497,8 @@ class JourneyQuizScreen extends StatefulWidget {
   final String title, prompt;
   final int count;
   final void Function(int pct) onResult;
-  const JourneyQuizScreen({super.key, required this.title, required this.prompt, required this.count, required this.onResult});
+  final String? cacheKey;
+  const JourneyQuizScreen({super.key, required this.title, required this.prompt, required this.count, required this.onResult, this.cacheKey});
   @override
   State<JourneyQuizScreen> createState() => _JourneyQuizScreenState();
 }
@@ -475,8 +523,15 @@ class _JourneyQuizScreenState extends State<JourneyQuizScreen> {
       err = '';
     });
     try {
-      final r = await AiService(s.settings).askJson('''${widget.prompt}
-Return ONLY JSON: {"questions":[{"q":"question in English","options":["a","b","c"],"answer":0,"why_ar":"short explanation in Modern Standard Arabic"}]}''');
+      final ck = widget.cacheKey;
+      dynamic r;
+      if (ck != null && s.cache[ck] != null) {
+        try {
+          r = jsonDecode(s.cache[ck]!);
+        } catch (_) {}
+      }
+      r ??= await (labInFlight[ck] ?? AiService(s.settings).askJson('${widget.prompt}\n$_quizJson'));
+      if (ck != null && r is Map) s.putCache(ck, jsonEncode(r));
       if (r is Map) qs = (r['questions'] as List? ?? const []).whereType<Map>().take(widget.count).toList();
       if (qs.isEmpty) err = 'لم يصل الاختبار. حاول مرة أخرى.';
     } catch (e) {

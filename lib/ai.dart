@@ -73,7 +73,8 @@ class AiService {
         final model = quick ? settings.geminiQuickModel : settings.geminiModel;
         final url = Uri.parse('https://generativelanguage.googleapis.com/v1beta/models/$model:generateContent');
         final gen = <String, dynamic>{'responseMimeType': 'application/json', 'temperature': 1.0};
-        final think = _thinkingOff && quick;
+        // التفكير الطويل يبطئ الرد كثيرًا (قد يصل لدقيقة)؛ نطفئه دائمًا لسرعة الدروس
+        final think = _thinkingOff;
         if (think) {
           gen['thinkingConfig'] = model.contains('2.5') ? {'thinkingBudget': 0} : {'thinkingLevel': 'low'};
         }

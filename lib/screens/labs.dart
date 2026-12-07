@@ -1,3 +1,4 @@
+import 'dart:convert';
 import 'dart:typed_data';
 
 import 'package:flutter/material.dart';
@@ -136,13 +137,18 @@ class LabsHub extends StatelessWidget {
   }
 }
 
+/// طلبات تجهيز مسبق جارية (حتى لا نكرّر الطلب نفسه إن فتح المتعلّم الدرس قبل اكتماله)
+final labInFlight = <String?, Future<dynamic>>{};
+
 class LabScreen extends StatefulWidget {
   final Lab lab;
   /// يُستدعى مرة واحدة بعد الإجابة عن كل الأسئلة (النسبة المئوية) — تستعمله «رحلتي»
   final void Function(int pct)? onComplete;
   /// يبدأ التوليد فورًا دون انتظار ضغط الزر (حين لا توجد مدخلات)
   final bool autoStart;
-  const LabScreen({super.key, required this.lab, this.onComplete, this.autoStart = false});
+  /// مفتاح حفظ الدرس الجاهز (يُجهَّز مسبقًا في الخلفية فيفتح فورًا)
+  final String? cacheKey;
+  const LabScreen({super.key, required this.lab, this.onComplete, this.autoStart = false, this.cacheKey});
   @override
   State<LabScreen> createState() => _LabScreenState();
 }
@@ -247,10 +253,19 @@ class _LabScreenState extends State<LabScreen> {
     try {
       final values = {for (final e in ctrls.entries) e.key: e.value.text.trim()};
       final due = [...s.dueWords(), ...s.words.reversed].map((w) => w.word).toSet().take(10).toList();
-      final r = await AiService(s.settings).askJson(
-        lab.prompt(values, choice, s.profile?.level ?? 'b1', due),
-        image: image,
-      );
+      final ck = widget.cacheKey;
+      dynamic r;
+      if (ck != null && s.cache[ck] != null) {
+        try {
+          r = jsonDecode(s.cache[ck]!);
+        } catch (_) {}
+      }
+      r ??= await (labInFlight[ck] ??
+          AiService(s.settings).askJson(
+            lab.prompt(values, choice, s.profile?.level ?? 'b1', due),
+            image: image,
+          ));
+      if (ck != null && r is Map) s.putCache(ck, jsonEncode(r));
       if (r is Map) {
         res = r;
         s.addXp(5);
