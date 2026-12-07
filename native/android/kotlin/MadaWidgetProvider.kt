@@ -27,9 +27,10 @@ class MadaWidgetProvider : HomeWidgetProvider() {
 
         fun refreshAll(context: Context) {
             val mgr = AppWidgetManager.getInstance(context)
-            val ids = mgr.getAppWidgetIds(ComponentName(context, MadaWidgetProvider::class.java))
             val data = HomeWidgetPlugin.getData(context)
-            ids.forEach { render(context, mgr, it, data) }
+            for (c in listOf(WordWidgetProvider::class.java, MadaWidgetProvider::class.java)) {
+                mgr.getAppWidgetIds(ComponentName(context, c)).forEach { render(context, mgr, it, data) }
+            }
         }
 
         private fun open(context: Context, path: String): PendingIntent =

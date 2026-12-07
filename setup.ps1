@@ -141,7 +141,7 @@ if (Test-Path $main) {
   $m = Join-Path $main "AndroidManifest.xml"
   $x = [IO.File]::ReadAllText($m)
   if ($x -notmatch "WordWidgetProvider") {
-    $r = "        <receiver android:name=`".WordWidgetProvider`" android:exported=`"false`">`n" +
+    $r = "        <receiver android:name=`".WordWidgetProvider`" android:exported=`"false`" android:label=`"Mada`">`n" +
          "            <intent-filter><action android:name=`"android.appwidget.action.APPWIDGET_UPDATE`"/></intent-filter>`n" +
          "            <meta-data android:name=`"android.appwidget.provider`" android:resource=`"@xml/word_widget_info`"/>`n" +
          "        </receiver>`n"
@@ -153,11 +153,9 @@ if (Test-Path $main) {
   if ($x -notmatch "MadaWidgetProvider") {
     $r = "        <receiver android:name=`".MadaWidgetProvider`" android:exported=`"false`" android:label=`"Mada`">`n" +
          "            <intent-filter>`n" +
-         "                <action android:name=`"android.appwidget.action.APPWIDGET_UPDATE`"/>`n" +
          "                <action android:name=`"com.lisan.lisan.MADA_NEXT`"/>`n" +
          "                <action android:name=`"com.lisan.lisan.MADA_ANSWER`"/>`n" +
          "            </intent-filter>`n" +
-         "            <meta-data android:name=`"android.appwidget.provider`" android:resource=`"@xml/mada_widget_info`"/>`n" +
          "        </receiver>`n"
     $x = $x.Replace("</application>", "$r    </application>")
     [IO.File]::WriteAllText($m, $x)

@@ -5,6 +5,7 @@
 -keep class androidx.glance.** { *; }
 -keep class es.antonborri.home_widget.** { *; }
 -keep class com.lisan.lisan.WordWidgetProvider { *; }
+-keep class com.lisan.lisan.MadaWidgetProvider { *; }
 
 # الإشعارات المجدولة (التذكير اليومي): R8 يحذف معلومات Gson فيفشل الجدولة بخطأ «Missing type parameter»
 -keep class com.dexterous.** { *; }

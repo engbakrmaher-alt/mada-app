@@ -98,7 +98,7 @@ Future<void> pushMadaWidget(AppState s) async {
     await HomeWidget.saveWidgetData<String>('mw_opt1', o1);
     await HomeWidget.saveWidgetData<int>('mw_answer', ans);
 
-    await HomeWidget.updateWidget(androidName: 'MadaWidgetProvider');
+    await HomeWidget.updateWidget(androidName: 'WordWidgetProvider');
   } catch (_) {}
 }
 
