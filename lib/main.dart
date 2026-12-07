@@ -2,7 +2,7 @@ import 'dart:async';
 import 'dart:math' as math;
 import 'dart:ui' show PlatformDispatcher;
 
-import 'package:flutter/foundation.dart' show kIsWeb;
+import 'package:flutter/foundation.dart' show kIsWeb, defaultTargetPlatform;
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
@@ -38,6 +38,11 @@ import 'film_store.dart';
 import 'extras.dart';
 import 'reminders.dart';
 import 'voice.dart';
+import 'mada_widget.dart';
+import 'package:home_widget/home_widget.dart';
+import 'screens/journey.dart' show JourneyScreen, DailyPlanScreen;
+import 'screens/world3d.dart' show Suhail3DScreen;
+import 'screens/community.dart' show CommunityScreen;
 import 'screens/shop.dart' show frameColors;
 import 'word_of_day.dart';
 import 'whats_new.dart';
@@ -87,7 +92,7 @@ class MadaApp extends StatelessWidget {
         child: ListenableBuilder(
           listenable: Listenable.merge([state, Extras.I]),
           builder: (context, _) => MaterialApp(
-            title: '${Brand.nameAr} · ${Brand.nameEn}',
+            title: Brand.nameEn,
             debugShowCheckedModeBanner: false,
             scaffoldMessengerKey: messenger,
             theme: buildTheme(),
@@ -147,6 +152,7 @@ class _HomeShellState extends State<HomeShell> with WidgetsBindingObserver {
     });
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (mounted) pushWordWidget(AppScope.read(context));
+      if (mounted) pushMadaWidget(AppScope.read(context));
       // تجديد تذكيرات الأيام القادمة بصمت عند كل فتح
       if (mounted && AppScope.read(context).settings.reminder) applyReminder(AppScope.read(context).settings);
     });
@@ -182,11 +188,43 @@ class _HomeShellState extends State<HomeShell> with WidgetsBindingObserver {
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (mounted && Cloud.signedIn) Cloud.sync(AppScope.read(context));
     });
+    // الضغط على خانات ويدجيت Mada في الشاشة الرئيسية
+    if (!kIsWeb && defaultTargetPlatform == TargetPlatform.android) {
+      _widgetSub = HomeWidget.widgetClicked.listen(_onWidget);
+      HomeWidget.initiallyLaunchedFromHomeWidget().then((u) {
+        if (u != null) WidgetsBinding.instance.addPostFrameCallback((_) => _onWidget(u));
+      }).catchError((_) {});
+    }
+  }
+
+  StreamSubscription<Uri?>? _widgetSub;
+
+  Future<void> _onWidget(Uri? u) async {
+    if (u == null || !mounted) return;
+    switch (u.host) {
+      case 'speak':
+        final w = await widgetCurrentWord();
+        if (w != null) Voice.I.say(w);
+      case 'plan':
+        openPage(context, 'خطة اليوم', const DailyPlanScreen());
+      case 'journey':
+        openPage(context, 'رحلتي', const JourneyScreen());
+      case 'league':
+        openPage(context, 'المجتمع', const CommunityScreen());
+      case 'suhail':
+        openPage(context, 'سُهيل', const Suhail3DScreen());
+      case 'word':
+        final w = await widgetCurrentWord();
+        if (w != null && mounted) openPage(context, 'القاموس', DictionaryScreen(query: w));
+      default:
+        break;
+    }
   }
 
   @override
   void didChangeAppLifecycleState(AppLifecycleState st) {
     _visible = st == AppLifecycleState.resumed;
+    if (mounted && (st == AppLifecycleState.resumed || st == AppLifecycleState.paused)) pushMadaWidget(AppScope.read(context));
     // عند العودة إلى التطبيق أو الخروج منه: نزامن
     if (Cloud.signedIn && mounted && (st == AppLifecycleState.resumed || st == AppLifecycleState.paused)) Cloud.sync(AppScope.read(context));
   }
@@ -250,6 +288,7 @@ class _HomeShellState extends State<HomeShell> with WidgetsBindingObserver {
   void dispose() {
     WidgetsBinding.instance.removeObserver(this);
     _minutes?.cancel();
+    _widgetSub?.cancel();
     pager.dispose();
     super.dispose();
   }

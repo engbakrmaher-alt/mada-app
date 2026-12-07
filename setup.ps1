@@ -132,8 +132,8 @@ $main = Join-Path $PSScriptRoot "android/app/src/main"
 if (Test-Path $main) {
   $kt = Join-Path $main "kotlin/com/lisan/lisan"
   New-Item -ItemType Directory -Force -Path $kt | Out-Null
-  Copy-Item (Join-Path $PSScriptRoot "native/android/kotlin/WordWidgetProvider.kt") $kt -Force
-  foreach ($d in @("layout", "xml", "drawable")) {
+  Copy-Item (Join-Path $PSScriptRoot "native/android/kotlin/*.kt") $kt -Force
+  foreach ($d in @("layout", "xml", "drawable", "values")) {
     $dst = Join-Path $main "res/$d"
     New-Item -ItemType Directory -Force -Path $dst | Out-Null
     Copy-Item (Join-Path $PSScriptRoot "native/android/res/$d/*") $dst -Force
@@ -144,6 +144,20 @@ if (Test-Path $main) {
     $r = "        <receiver android:name=`".WordWidgetProvider`" android:exported=`"false`">`n" +
          "            <intent-filter><action android:name=`"android.appwidget.action.APPWIDGET_UPDATE`"/></intent-filter>`n" +
          "            <meta-data android:name=`"android.appwidget.provider`" android:resource=`"@xml/word_widget_info`"/>`n" +
+         "        </receiver>`n"
+    $x = $x.Replace("</application>", "$r    </application>")
+    [IO.File]::WriteAllText($m, $x)
+  }
+  # ويدجيت Mada الشامل (4×2)
+  $x = [IO.File]::ReadAllText($m)
+  if ($x -notmatch "MadaWidgetProvider") {
+    $r = "        <receiver android:name=`".MadaWidgetProvider`" android:exported=`"false`" android:label=`"Mada`">`n" +
+         "            <intent-filter>`n" +
+         "                <action android:name=`"android.appwidget.action.APPWIDGET_UPDATE`"/>`n" +
+         "                <action android:name=`"com.lisan.lisan.MADA_NEXT`"/>`n" +
+         "                <action android:name=`"com.lisan.lisan.MADA_ANSWER`"/>`n" +
+         "            </intent-filter>`n" +
+         "            <meta-data android:name=`"android.appwidget.provider`" android:resource=`"@xml/mada_widget_info`"/>`n" +
          "        </receiver>`n"
     $x = $x.Replace("</application>", "$r    </application>")
     [IO.File]::WriteAllText($m, $x)

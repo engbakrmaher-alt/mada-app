@@ -1,8 +1,8 @@
-# يغيّر اسم التطبيق الظاهر على الهاتف إلى «مدى»
+# يغيّر اسم التطبيق الظاهر على الهاتف إلى «Mada»
 # التشغيل: powershell -ExecutionPolicy Bypass -File rename_app.ps1
 $ErrorActionPreference = 'Stop'
 $utf8 = New-Object System.Text.UTF8Encoding($false)
-$name = '&#1605;&#1583;&#1609;'   # = مدى
+$name = 'Mada'
 
 $m = 'android/app/src/main/AndroidManifest.xml'
 if (Test-Path $m) {

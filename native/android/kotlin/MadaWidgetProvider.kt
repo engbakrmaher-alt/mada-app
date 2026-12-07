@@ -1,0 +1,136 @@
+package com.lisan.lisan
+
+import android.app.PendingIntent
+import android.appwidget.AppWidgetManager
+import android.content.ComponentName
+import android.content.Context
+import android.content.Intent
+import android.content.SharedPreferences
+import android.net.Uri
+import android.widget.RemoteViews
+import es.antonborri.home_widget.HomeWidgetLaunchIntent
+import es.antonborri.home_widget.HomeWidgetPlugin
+import es.antonborri.home_widget.HomeWidgetProvider
+import org.json.JSONArray
+import java.util.Calendar
+
+/**
+ * ويدجيت Mada الشامل (4×2) بالإنجليزية وبدون حركة.
+ * البيانات يرسلها التطبيق (Flutter) عبر home_widget، والويدجيت يعرضها،
+ * و«Next» و«إجابة اللغز» يعملان مباشرة من الشاشة الرئيسية دون فتح التطبيق.
+ */
+class MadaWidgetProvider : HomeWidgetProvider() {
+
+    companion object {
+        const val ACTION_NEXT = "com.lisan.lisan.MADA_NEXT"
+        const val ACTION_ANSWER = "com.lisan.lisan.MADA_ANSWER"
+
+        fun refreshAll(context: Context) {
+            val mgr = AppWidgetManager.getInstance(context)
+            val ids = mgr.getAppWidgetIds(ComponentName(context, MadaWidgetProvider::class.java))
+            val data = HomeWidgetPlugin.getData(context)
+            ids.forEach { render(context, mgr, it, data) }
+        }
+
+        private fun open(context: Context, path: String): PendingIntent =
+            HomeWidgetLaunchIntent.getActivity(context, MainActivity::class.java, Uri.parse("mada://$path"))
+
+        private fun broadcast(context: Context, action: String, code: Int, extra: Int = 0): PendingIntent {
+            val i = Intent(context, MadaWidgetProvider::class.java).setAction(action).putExtra("v", extra)
+            return PendingIntent.getBroadcast(context, code, i, PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)
+        }
+
+        private fun greeting(): Pair<String, String> {
+            val h = Calendar.getInstance().get(Calendar.HOUR_OF_DAY)
+            return when (h) {
+                in 5..11 -> "Good" to "morning"
+                in 12..16 -> "Good" to "afternoon"
+                in 17..20 -> "Good" to "evening"
+                else -> "Good" to "night"
+            }
+        }
+
+        fun render(context: Context, mgr: AppWidgetManager, id: Int, d: SharedPreferences) {
+            val v = RemoteViews(context.packageName, R.layout.mada_widget)
+
+            // كلمة اليوم (قائمة كلمات + مؤشر، و«Next» يقلّب بينها)
+            var word = d.getString("mw_word", "journey") ?: "journey"
+            var ex = d.getString("mw_ex", "Learning English is a long journey.") ?: ""
+            try {
+                val arr = JSONArray(d.getString("mw_words", "[]"))
+                if (arr.length() > 0) {
+                    val i = d.getInt("mw_idx", 0) % arr.length()
+                    val o = arr.getJSONObject(i)
+                    word = o.optString("w", word)
+                    ex = o.optString("ex", ex)
+                }
+            } catch (_: Exception) {}
+            v.setTextViewText(R.id.mw_w, word)
+            v.setTextViewText(R.id.mw_ex, ex)
+
+            v.setTextViewText(R.id.mw_streak_v, d.getString("mw_streak_v", "0 days"))
+            v.setTextViewText(R.id.mw_streak_s, d.getString("mw_streak_s", "Your streak"))
+            v.setTextViewText(R.id.mw_journey_v, d.getString("mw_journey_v", "0%"))
+            v.setTextViewText(R.id.mw_journey_s, d.getString("mw_journey_s", "My journey"))
+            v.setTextViewText(R.id.mw_tree_v, d.getString("mw_tree_v", "Seed"))
+            v.setTextViewText(R.id.mw_tree_s, d.getString("mw_tree_s", "Your tree"))
+            v.setTextViewText(R.id.mw_league_v, d.getString("mw_league_v", "League"))
+            v.setTextViewText(R.id.mw_league_s, d.getString("mw_league_s", "This week"))
+            v.setTextViewText(R.id.mw_suhail_t, d.getString("mw_suhail", "Ready for a new word?"))
+
+            // التحية تُحسب الآن حسب ساعة الهاتف
+            val (g1, g2) = greeting()
+            v.setTextViewText(R.id.mw_day_v, g1)
+            v.setTextViewText(R.id.mw_day_s, g2)
+
+            // لغز اليوم: إجابتان، والضغط يُظهر ✓ أو ✗
+            val state = d.getString("mw_riddle_state", "") ?: ""
+            v.setTextViewText(R.id.mw_riddle_q, when (state) {
+                "ok" -> "✓ Correct!"
+                "no" -> "✗ Not quite"
+                else -> d.getString("mw_riddle_q", "❓ Riddle") ?: "❓ Riddle"
+            })
+            v.setTextViewText(R.id.mw_opt0, d.getString("mw_opt0", "🍌"))
+            v.setTextViewText(R.id.mw_opt1, d.getString("mw_opt1", "🥕"))
+
+            // اللمسات
+            v.setOnClickPendingIntent(R.id.mw_word, open(context, "word"))
+            v.setOnClickPendingIntent(R.id.mw_speak, open(context, "speak"))
+            v.setOnClickPendingIntent(R.id.mw_next, broadcast(context, ACTION_NEXT, 9100))
+            v.setOnClickPendingIntent(R.id.mw_t_streak, open(context, "plan"))
+            v.setOnClickPendingIntent(R.id.mw_t_journey, open(context, "journey"))
+            v.setOnClickPendingIntent(R.id.mw_t_tree, open(context, "home"))
+            v.setOnClickPendingIntent(R.id.mw_t_league, open(context, "league"))
+            v.setOnClickPendingIntent(R.id.mw_suhail, open(context, "suhail"))
+            v.setOnClickPendingIntent(R.id.mw_t_day, open(context, "plan"))
+            v.setOnClickPendingIntent(R.id.mw_opt0, broadcast(context, ACTION_ANSWER, 9101, 0))
+            v.setOnClickPendingIntent(R.id.mw_opt1, broadcast(context, ACTION_ANSWER, 9102, 1))
+
+            mgr.updateAppWidget(id, v)
+        }
+    }
+
+    override fun onUpdate(context: Context, appWidgetManager: AppWidgetManager, appWidgetIds: IntArray, widgetData: SharedPreferences) {
+        appWidgetIds.forEach { render(context, appWidgetManager, it, widgetData) }
+    }
+
+    override fun onReceive(context: Context, intent: Intent) {
+        when (intent.action) {
+            ACTION_NEXT -> {
+                val d = HomeWidgetPlugin.getData(context)
+                d.edit().putInt("mw_idx", d.getInt("mw_idx", 0) + 1).apply()
+                refreshAll(context)
+            }
+            ACTION_ANSWER -> {
+                val d = HomeWidgetPlugin.getData(context)
+                if ((d.getString("mw_riddle_state", "") ?: "").isEmpty()) {
+                    val pick = intent.getIntExtra("v", -1)
+                    val right = d.getInt("mw_answer", 0)
+                    d.edit().putString("mw_riddle_state", if (pick == right) "ok" else "no").apply()
+                }
+                refreshAll(context)
+            }
+            else -> super.onReceive(context, intent)
+        }
+    }
+}
