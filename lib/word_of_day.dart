@@ -62,6 +62,6 @@ Future<void> pushWordWidget(AppState s) async {
     await HomeWidget.saveWidgetData<String>('word', w);
     await HomeWidget.saveWidgetData<String>('ar', ar);
     await HomeWidget.saveWidgetData<String>('ex', ex);
-    await HomeWidget.updateWidget(androidName: 'WordWidgetProvider');
+    // الرسم يتم مرة واحدة من pushMadaWidget (لا نعيد الرسم مرتين)
   } catch (_) {}
 }

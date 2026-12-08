@@ -224,7 +224,7 @@ class _HomeShellState extends State<HomeShell> with WidgetsBindingObserver {
   @override
   void didChangeAppLifecycleState(AppLifecycleState st) {
     _visible = st == AppLifecycleState.resumed;
-    if (mounted && (st == AppLifecycleState.resumed || st == AppLifecycleState.paused)) pushMadaWidget(AppScope.read(context));
+    if (mounted && st == AppLifecycleState.paused) pushMadaWidget(AppScope.read(context));
     // عند العودة إلى التطبيق أو الخروج منه: نزامن
     if (Cloud.signedIn && mounted && (st == AppLifecycleState.resumed || st == AppLifecycleState.paused)) Cloud.sync(AppScope.read(context));
   }
