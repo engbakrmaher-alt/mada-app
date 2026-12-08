@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:convert';
 
 import 'package:flutter/foundation.dart';
@@ -46,8 +47,17 @@ DateTime? _rankAt;
 bool _rankBusy = false;
 // آخر بيانات أُرسلت للويدجيت: لا نعيد رسمه إن لم يتغيّر شيء (إعادة الرسم تُخفيه لحظة)
 String? _lastSig;
+Timer? _pending;
 
-Future<void> pushMadaWidget(AppState s) async {
+/// عند الرجوع للتطبيق: نلغي أي تحديث مؤجّل للويدجيت
+void cancelPendingWidget() {
+  _pending?.cancel();
+  _pending = null;
+}
+
+/// [delay]: عند الخروج من التطبيق نؤجّل إعادة الرسم حتى تظهر الشاشة الرئيسية،
+/// فيتحدّث الويدجيت في مكانه بدل أن يُعاد بناؤه (ويختفي لحظة) عند رجوعها.
+Future<void> pushMadaWidget(AppState s, {Duration delay = Duration.zero}) async {
   if (kIsWeb || defaultTargetPlatform != TargetPlatform.android) return;
   try {
     final now = DateTime.now();
@@ -96,8 +106,16 @@ Future<void> pushMadaWidget(AppState s) async {
         for (final e in data.entries) HomeWidget.saveWidgetData<String>(e.key, e.value),
         HomeWidget.saveWidgetData<int>('mw_answer', ans),
       ]);
-      await HomeWidget.updateWidget(androidName: 'WordWidgetProvider');
-      _lastSig = sig;
+      cancelPendingWidget();
+      if (delay == Duration.zero) {
+        await HomeWidget.updateWidget(androidName: 'WordWidgetProvider');
+        _lastSig = sig;
+      } else {
+        _pending = Timer(delay, () {
+          _pending = null;
+          HomeWidget.updateWidget(androidName: 'WordWidgetProvider').then((_) => _lastSig = sig).catchError((_) {});
+        });
+      }
     }
     _refreshRank(s);
   } catch (_) {}

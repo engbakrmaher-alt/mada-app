@@ -140,6 +140,18 @@ class _HomeShellState extends State<HomeShell> with WidgetsBindingObserver {
   // الشريطان العلوي والسفلي يختفيان عند النزول ويظهران عند الصعود
   // (ValueNotifier حتى لا تُعاد بناء الصفحات كلها مع كل حركة تمرير)
   final _nav = ValueNotifier<bool>(true);
+  double _dragAcc = 0;
+
+  /// يُخفي/يُظهر الشريطين مع أول حركة عمودية واضحة للإصبع (دون انتظار التمرير)
+  void _navDrag(Offset d) {
+    if (d.dy.abs() <= d.dx.abs()) return; // سحب أفقي (تبديل الصفحات)
+    _dragAcc = (_dragAcc.sign == d.dy.sign ? _dragAcc : 0) + d.dy;
+    if (_dragAcc < -6) {
+      _nav.value = false;
+    } else if (_dragAcc > 6) {
+      _nav.value = true;
+    }
+  }
 
   @override
   void initState() {
@@ -226,7 +238,8 @@ class _HomeShellState extends State<HomeShell> with WidgetsBindingObserver {
   @override
   void didChangeAppLifecycleState(AppLifecycleState st) {
     _visible = st == AppLifecycleState.resumed;
-    if (mounted && st == AppLifecycleState.paused) pushMadaWidget(AppScope.read(context));
+    if (mounted && st == AppLifecycleState.paused) pushMadaWidget(AppScope.read(context), delay: const Duration(milliseconds: 2500));
+    if (st == AppLifecycleState.resumed) cancelPendingWidget();
     // عند العودة إلى التطبيق أو الخروج منه: نزامن
     if (Cloud.signedIn && mounted && (st == AppLifecycleState.resumed || st == AppLifecycleState.paused)) Cloud.sync(AppScope.read(context));
   }
@@ -416,13 +429,8 @@ class _HomeShellState extends State<HomeShell> with WidgetsBindingObserver {
                 ? body
                 : NotificationListener<UserScrollNotification>(
                     onNotification: (n) {
-                      if (n.metrics.axis != Axis.vertical) return false;
-                      final show = n.direction == ScrollDirection.forward
-                          ? true
-                          : n.direction == ScrollDirection.reverse
-                              ? false
-                              : _nav.value;
-                      _nav.value = n.metrics.pixels <= 0 ? true : show;
+                      // في أعلى الصفحة يظهر الشريطان دائمًا
+                      if (n.metrics.axis == Axis.vertical && n.direction == ScrollDirection.idle && n.metrics.pixels <= 0) _nav.value = true;
                       return false;
                     },
                     child: Column(children: [
@@ -431,7 +439,7 @@ class _HomeShellState extends State<HomeShell> with WidgetsBindingObserver {
                         valueListenable: _nav,
                         builder: (context, shown, child) => TweenAnimationBuilder<double>(
                           tween: Tween(end: shown ? 1 : 0),
-                          duration: const Duration(milliseconds: 240),
+                          duration: const Duration(milliseconds: 170),
                           curve: Curves.easeOutCubic,
                           child: child,
                           builder: (context, f, child) => Padding(
@@ -448,7 +456,11 @@ class _HomeShellState extends State<HomeShell> with WidgetsBindingObserver {
                         child: SizedBox(height: appBar.preferredSize.height + MediaQuery.paddingOf(context).top, child: appBar),
                       ),
                       Expanded(
-                        child: MediaQuery.removePadding(context: context, removeTop: true, child: body),
+                        // حركة الإصبع في أي مكان: لأعلى يُخفي الشريطين فورًا، ولأسفل يُظهرهما
+                        child: Listener(
+                          onPointerMove: (e) => _navDrag(e.delta),
+                          child: MediaQuery.removePadding(context: context, removeTop: true, child: body),
+                        ),
                       ),
                     ]),
                   ),
@@ -459,11 +471,11 @@ class _HomeShellState extends State<HomeShell> with WidgetsBindingObserver {
                     child: _CandyNav(index: index, onTap: go, items: dests),
                     builder: (context, shown, child) => AnimatedSlide(
                       offset: shown ? Offset.zero : const Offset(0, 1.3),
-                      duration: const Duration(milliseconds: 260),
+                      duration: const Duration(milliseconds: 170),
                       curve: Curves.easeOutCubic,
                       child: AnimatedOpacity(
                         opacity: shown ? 1 : 0,
-                        duration: const Duration(milliseconds: 200),
+                        duration: const Duration(milliseconds: 150),
                         child: IgnorePointer(ignoring: !shown, child: child),
                       ),
                     ),

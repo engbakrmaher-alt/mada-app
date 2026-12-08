@@ -318,15 +318,20 @@ class _HidingTitlePageState extends State<_HidingTitlePage> {
   }
 
   bool _onScroll(UserScrollNotification n) {
-    if (n.metrics.axis != Axis.vertical) return false;
-    if (n.metrics.pixels <= 0) {
-      _shown.value = true;
-    } else if (n.direction == ScrollDirection.reverse) {
+    if (n.metrics.axis == Axis.vertical && n.direction == ScrollDirection.idle && n.metrics.pixels <= 0) _shown.value = true;
+    return false;
+  }
+
+  double _acc = 0;
+  // حركة الإصبع في أي مكان تُخفي العنوان أو تُظهره فورًا
+  void _drag(Offset d) {
+    if (d.dy.abs() <= d.dx.abs()) return;
+    _acc = (_acc.sign == d.dy.sign ? _acc : 0) + d.dy;
+    if (_acc < -6) {
       _shown.value = false;
-    } else if (n.direction == ScrollDirection.forward) {
+    } else if (_acc > 6) {
       _shown.value = true;
     }
-    return false;
   }
 
   @override
@@ -348,7 +353,7 @@ class _HidingTitlePageState extends State<_HidingTitlePage> {
           child: bar,
           builder: (context, shown, child) => TweenAnimationBuilder<double>(
             tween: Tween(end: shown ? 1 : 0),
-            duration: const Duration(milliseconds: 220),
+            duration: const Duration(milliseconds: 170),
             curve: Curves.easeOutCubic,
             child: child,
             builder: (context, f, child) => ClipRect(
@@ -357,9 +362,12 @@ class _HidingTitlePageState extends State<_HidingTitlePage> {
           ),
         ),
         Expanded(
-          child: NotificationListener<UserScrollNotification>(
-            onNotification: _onScroll,
-            child: MediaQuery.removePadding(context: context, removeTop: true, child: widget.page),
+          child: Listener(
+            onPointerMove: (e) => _drag(e.delta),
+            child: NotificationListener<UserScrollNotification>(
+              onNotification: _onScroll,
+              child: MediaQuery.removePadding(context: context, removeTop: true, child: widget.page),
+            ),
           ),
         ),
       ]),
