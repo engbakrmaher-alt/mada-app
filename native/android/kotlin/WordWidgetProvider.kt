@@ -13,4 +13,9 @@ class WordWidgetProvider : HomeWidgetProvider() {
     override fun onUpdate(context: Context, appWidgetManager: AppWidgetManager, appWidgetIds: IntArray, widgetData: SharedPreferences) {
         appWidgetIds.forEach { MadaWidgetProvider.render(context, appWidgetManager, it, widgetData) }
     }
+
+    override fun onDeleted(context: Context, appWidgetIds: IntArray) {
+        super.onDeleted(context, appWidgetIds)
+        MadaWidgetProvider.forget(context, appWidgetIds)
+    }
 }

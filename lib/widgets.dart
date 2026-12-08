@@ -2,6 +2,7 @@ import 'dart:convert';
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart' show ScrollDirection;
 
 import 'i18n.dart';
 import 'section_art.dart';
@@ -293,18 +294,77 @@ Future<T?> openPage<T>(BuildContext context, String title, Widget page) {
   UsageCounter.hit(title);
   return Navigator.of(context).push<T>(
       MaterialPageRoute(
-        builder: (_) => Scaffold(
-          backgroundColor: MC.bg,
-          appBar: AppBar(
-            title: Text(tr(title), style: display(18)),
-            backgroundColor: Colors.white,
-            surfaceTintColor: Colors.white,
-            foregroundColor: MC.ink,
-          ),
-          body: page,
-        ),
+        builder: (_) => _HidingTitlePage(title: title, page: page),
       ),
     );
+}
+
+/// صفحة بعنوان يختفي عند النزول ويظهر عند الصعود (لمساحة قراءة أكبر)
+class _HidingTitlePage extends StatefulWidget {
+  final String title;
+  final Widget page;
+  const _HidingTitlePage({required this.title, required this.page});
+  @override
+  State<_HidingTitlePage> createState() => _HidingTitlePageState();
+}
+
+class _HidingTitlePageState extends State<_HidingTitlePage> {
+  final _shown = ValueNotifier<bool>(true);
+
+  @override
+  void dispose() {
+    _shown.dispose();
+    super.dispose();
+  }
+
+  bool _onScroll(UserScrollNotification n) {
+    if (n.metrics.axis != Axis.vertical) return false;
+    if (n.metrics.pixels <= 0) {
+      _shown.value = true;
+    } else if (n.direction == ScrollDirection.reverse) {
+      _shown.value = false;
+    } else if (n.direction == ScrollDirection.forward) {
+      _shown.value = true;
+    }
+    return false;
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final top = MediaQuery.paddingOf(context).top;
+    final bar = AppBar(
+      primary: false,
+      title: Text(tr(widget.title), style: display(18)),
+      backgroundColor: Colors.white,
+      surfaceTintColor: Colors.white,
+      foregroundColor: MC.ink,
+    );
+    return Scaffold(
+      backgroundColor: MC.bg,
+      body: Column(children: [
+        Container(color: Colors.white, height: top),
+        ValueListenableBuilder<bool>(
+          valueListenable: _shown,
+          child: bar,
+          builder: (context, shown, child) => TweenAnimationBuilder<double>(
+            tween: Tween(end: shown ? 1 : 0),
+            duration: const Duration(milliseconds: 220),
+            curve: Curves.easeOutCubic,
+            child: child,
+            builder: (context, f, child) => ClipRect(
+              child: Align(alignment: Alignment.bottomCenter, heightFactor: f, child: Opacity(opacity: f, child: child)),
+            ),
+          ),
+        ),
+        Expanded(
+          child: NotificationListener<UserScrollNotification>(
+            onNotification: _onScroll,
+            child: MediaQuery.removePadding(context: context, removeTop: true, child: widget.page),
+          ),
+        ),
+      ]),
+    );
+  }
 }
 
 /// يعرض الجملة الأصلية: الصحيح بالأخضر والناقص بالأحمر.

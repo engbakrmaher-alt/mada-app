@@ -7,6 +7,7 @@ import android.content.Context
 import android.content.Intent
 import android.content.SharedPreferences
 import android.net.Uri
+import android.os.SystemClock
 import android.widget.RemoteViews
 import es.antonborri.home_widget.HomeWidgetLaunchIntent
 import es.antonborri.home_widget.HomeWidgetPlugin
@@ -65,6 +66,41 @@ class MadaWidgetProvider : HomeWidgetProvider() {
             return if (id != 0) id else R.drawable.mw_i_planet
         }
 
+        /**
+         * التحديث الجزئي يغيّر النصوص والصور فوق الويدجيت المرسوم دون إعادة بنائه،
+         * فلا يختفي الويدجيت لحظة عند الرجوع للشاشة الرئيسية.
+         * الرسم الكامل فقط أول مرة لكل ويدجيت، وبعد إعادة تشغيل الهاتف أو تحديث التطبيق.
+         */
+        private fun apply(context: Context, mgr: AppWidgetManager, id: Int, v: RemoteViews) {
+            val st = context.getSharedPreferences("mada_widget_state", Context.MODE_PRIVATE)
+            val boot = System.currentTimeMillis() - SystemClock.elapsedRealtime()
+            val installed = try {
+                context.packageManager.getPackageInfo(context.packageName, 0).lastUpdateTime
+            } catch (_: Exception) { 0L }
+            val same = Math.abs(boot - st.getLong("boot", 0L)) < 15000 && st.getLong("installed", -1L) == installed
+            val ids = if (same) st.getStringSet("ids", emptySet()) ?: emptySet() else emptySet()
+            if (same && ids.contains(id.toString())) {
+                try {
+                    mgr.partiallyUpdateAppWidget(id, v)
+                    return
+                } catch (_: Exception) {}
+            }
+            mgr.updateAppWidget(id, v)
+            st.edit()
+                .putLong("boot", boot)
+                .putLong("installed", installed)
+                .putStringSet("ids", HashSet(ids).apply { add(id.toString()) })
+                .apply()
+        }
+
+        /** حين يُحذف ويدجيت ننسى رقمه حتى يُرسم كاملًا إن أُعيد استعمال الرقم */
+        fun forget(context: Context, removed: IntArray) {
+            val st = context.getSharedPreferences("mada_widget_state", Context.MODE_PRIVATE)
+            val ids = HashSet(st.getStringSet("ids", emptySet()) ?: emptySet())
+            removed.forEach { ids.remove(it.toString()) }
+            st.edit().putStringSet("ids", ids).apply()
+        }
+
         fun render(context: Context, mgr: AppWidgetManager, id: Int, d: SharedPreferences) {
             val v = RemoteViews(context.packageName, R.layout.mada_widget)
 
@@ -121,12 +157,17 @@ class MadaWidgetProvider : HomeWidgetProvider() {
             v.setOnClickPendingIntent(R.id.mw_opt0, broadcast(context, ACTION_ANSWER, 9101, 0))
             v.setOnClickPendingIntent(R.id.mw_opt1, broadcast(context, ACTION_ANSWER, 9102, 1))
 
-            mgr.updateAppWidget(id, v)
+            apply(context, mgr, id, v)
         }
     }
 
     override fun onUpdate(context: Context, appWidgetManager: AppWidgetManager, appWidgetIds: IntArray, widgetData: SharedPreferences) {
         appWidgetIds.forEach { render(context, appWidgetManager, it, widgetData) }
+    }
+
+    override fun onDeleted(context: Context, appWidgetIds: IntArray) {
+        super.onDeleted(context, appWidgetIds)
+        forget(context, appWidgetIds)
     }
 
     override fun onReceive(context: Context, intent: Intent) {

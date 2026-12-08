@@ -99,26 +99,30 @@ Future<void> runJourneyStep(BuildContext context, String lv, int u, int i) async
   final ck = 'jr:$key';
   final title = '${st.$2} · ${unit.topicAr}';
   final color = _stepColors[i % _stepColors.length];
+  final nav = Navigator.of(context);
+  var closed = false; // هل أُغلقت صفحة الخطوة بالفعل؟
   void done(int score) {
     s.journeyDone(key, score);
     s.track('journey');
     prefetchJourney(s);
-    if (st.$1 == 'test') {
-      if (score >= journeyPass) {
-        snack(context, 'أحسنت! نجحت في الوحدة بدرجة $score٪ ✓ وانفتحت الوحدة التالية');
-      } else {
-        s.cache.remove(ck); // اختبار جديد في المحاولة التالية
-        snack(context, 'درجتك $score٪. تحتاج $journeyPass٪ للنجاح؛ راجع كلمات الوحدة وقاعدتها ثم أعد الاختبار.');
-      }
-    } else {
-      snack(context, '✓ أنجزت «${st.$2}». الخطوة التالية تنتظرك في «رحلتي».');
+    if (st.$1 == 'test' && score < journeyPass) {
+      s.cache.remove(ck); // اختبار جديد في المحاولة التالية
+      snack(context, 'درجتك $score٪. تحتاج $journeyPass٪ للنجاح؛ راجع كلمات الوحدة وقاعدتها ثم أعد الاختبار.');
+      return;
     }
+    // زر «المرحلة التالية» يظهر فور الانتهاء
+    Future.delayed(const Duration(milliseconds: 600), () {
+      if (context.mounted) showNextStepSheet(context, () {
+        if (!closed) nav.pop();
+      }, lv, done: st.$1 == 'test' ? 'نجحت في اختبار الوحدة بدرجة $score٪' : 'أنجزت «${st.$2}»');
+    });
   }
 
   prefetchJourney(s);
   final lab = journeyLab(lv, u, i);
   if (lab != null) {
     await openPage(context, title, LabScreen(autoStart: true, onComplete: done, lab: lab, cacheKey: ck));
+    closed = true;
     return;
   }
   switch (st.$1) {
@@ -152,6 +156,7 @@ Future<void> runJourneyStep(BuildContext context, String lv, int u, int i) async
         onResult: done,
       ));
   }
+  closed = true;
 }
 
 // ------------------------------------------------------------------ بطاقة رحلتي (الرئيسية والتعلّم)
@@ -434,6 +439,85 @@ class _JourneyScreenState extends State<JourneyScreen> with SingleTickerProvider
   }
 }
 
+/// لوحة «المرحلة التالية»: تُغلق الصفحة الحالية وتفتح الخطوة/الوحدة/المستوى التالي مباشرة
+Future<void> showNextStepSheet(BuildContext context, VoidCallback closeStep, String lv, {required String done}) {
+  final s = AppScope.read(context);
+  final nx = nextStep(s.journey, lv);
+  final examPassed = (s.journey[examKey(lv)] ?? -1) >= journeyPass;
+  final nl = nextLevel(lv);
+  final String label, what;
+  final IconData icon;
+  if (nx != null) {
+    final (u, i) = nx;
+    final unit = journeyUnits[lv]![u];
+    final st = journeySteps[i];
+    final newUnit = i == 0;
+    label = newUnit ? 'ابدأ الوحدة التالية' : 'الخطوة التالية';
+    what = newUnit ? 'الوحدة ${u + 1}: ${unit.topicAr}' : '${st.$3} ${st.$2} · ${unit.topicAr}';
+    icon = newUnit ? Icons.skip_next_rounded : Icons.arrow_back_rounded;
+  } else if (!examPassed) {
+    label = 'اختبار نهاية المستوى';
+    what = 'أنهيت كل وحدات ${levelAr[lv] ?? lv}! بقي الاختبار النهائي';
+    icon = Icons.workspace_premium_rounded;
+  } else if (nl != null) {
+    label = 'ابدأ المستوى التالي';
+    what = levelAr[nl] ?? nl;
+    icon = Icons.rocket_launch_rounded;
+  } else {
+    label = 'رحلتي';
+    what = 'أنهيت كل المستويات 🎉';
+    icon = Icons.map_rounded;
+  }
+  Future<void> go() async {
+    closeStep(); // يغلق صفحة الخطوة المنتهية (إن كانت ما زالت مفتوحة)
+    if (!context.mounted) return;
+    if (nx != null) {
+      await runJourneyStep(context, lv, nx.$1, nx.$2);
+    } else if (!examPassed) {
+      await openPage(context, 'اختبار نهاية المستوى', LevelExamScreen(level: lv));
+    } else if (nl != null) {
+      final n2 = nextStep(AppScope.read(context).journey, nl);
+      if (n2 != null) await runJourneyStep(context, nl, n2.$1, n2.$2);
+    }
+  }
+
+  return showModalBottomSheet(
+    context: context,
+    backgroundColor: Colors.white,
+    shape: const RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(28))),
+    builder: (c) => SafeArea(
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(20, 16, 20, 16),
+        child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+          const Center(child: Text('🎉', style: TextStyle(fontSize: 44))),
+          Tx('أحسنت! $done', textAlign: TextAlign.center, style: display(18)),
+          const SizedBox(height: 10),
+          Container(
+            padding: const EdgeInsets.all(12),
+            decoration: BoxDecoration(color: MC.tealSoft, borderRadius: BorderRadius.circular(16)),
+            child: Column(children: [
+              const Tx('التالي في رحلتك', style: TextStyle(color: MC.muted, fontSize: 12.5)),
+              const SizedBox(height: 2),
+              Tx(what, textAlign: TextAlign.center, style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 15.5)),
+            ]),
+          ),
+          const SizedBox(height: 14),
+          GradientButton(
+            label: label,
+            icon: icon,
+            height: 54,
+            onPressed: () {
+              Navigator.pop(c);
+              go();
+            },
+          ),
+          TextButton(onPressed: () => Navigator.pop(c), child: const Tx('أبقى هنا الآن')),
+        ]),
+      ),
+    ),
+  );
+}
+
 // ------------------------------------------------------------------ شاشة الوحدة
 class UnitScreen extends StatelessWidget {
   final String level;
@@ -645,13 +729,25 @@ class LevelExamScreen extends StatelessWidget {
               content: Tx(nx == null ? 'وصلت إلى أعلى مستوى. أنت رائع!' : 'انتقلت إلى ${levelAr[nx]}. تستطيع الآن إصدار شهادتك.'),
               actions: [
                 TextButton(onPressed: () => Navigator.pop(c), child: const Tx('لاحقًا')),
-                FilledButton(
+                OutlinedButton(
                   onPressed: () {
                     Navigator.pop(c);
                     openPage(context, 'الشهادات', const CertificatesScreen());
                   },
                   child: const Tx('شهادتي'),
                 ),
+                if (nx != null)
+                  FilledButton(
+                    onPressed: () {
+                      Navigator.pop(c);
+                      final n2 = nextStep(AppScope.read(context).journey, nx);
+                      final nav = Navigator.of(context);
+                      final host = nav.context; // سياق ثابت بعد إغلاق صفحة الاختبار
+                      nav.pop(); // يغلق صفحة الاختبار
+                      if (n2 != null) runJourneyStep(host, nx, n2.$1, n2.$2);
+                    },
+                    child: const Tx('المستوى التالي'),
+                  ),
               ],
             ),
           );
