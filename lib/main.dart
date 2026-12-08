@@ -137,7 +137,9 @@ class _HomeShellState extends State<HomeShell> with WidgetsBindingObserver {
   final pager = PageController();
   Timer? _minutes; // يحسب دقائق التعلّم ما دام التطبيق ظاهرًا
   bool _visible = true;
-  bool _navShown = true; // شريط التنقل السفلي يختفي عند النزول ويظهر عند الصعود
+  // الشريطان العلوي والسفلي يختفيان عند النزول ويظهران عند الصعود
+  // (ValueNotifier حتى لا تُعاد بناء الصفحات كلها مع كل حركة تمرير)
+  final _nav = ValueNotifier<bool>(true);
 
   @override
   void initState() {
@@ -289,6 +291,7 @@ class _HomeShellState extends State<HomeShell> with WidgetsBindingObserver {
     WidgetsBinding.instance.removeObserver(this);
     _minutes?.cancel();
     _widgetSub?.cancel();
+    _nav.dispose();
     pager.dispose();
     super.dispose();
   }
@@ -299,7 +302,7 @@ class _HomeShellState extends State<HomeShell> with WidgetsBindingObserver {
     setState(() {
       index = i;
       _visited.add(i);
-      _navShown = true;
+      _nav.value = true;
     });
     if (pager.hasClients) {
       if (far) {
@@ -388,7 +391,7 @@ class _HomeShellState extends State<HomeShell> with WidgetsBindingObserver {
         onPageChanged: (i) => setState(() {
           index = i;
           _visited.add(i);
-          _navShown = true;
+          _nav.value = true;
         }),
         children: [
           for (var i = 0; i < pages.length; i++) _KeepAlive(child: TickerMode(enabled: i == index, child: pages[i])),
@@ -407,7 +410,7 @@ class _HomeShellState extends State<HomeShell> with WidgetsBindingObserver {
         child: Focus(
           autofocus: true,
           child: Scaffold(
-            appBar: appBar,
+            appBar: wide ? appBar : null,
             extendBody: !wide,
             body: wide
                 ? body
@@ -418,26 +421,51 @@ class _HomeShellState extends State<HomeShell> with WidgetsBindingObserver {
                           ? true
                           : n.direction == ScrollDirection.reverse
                               ? false
-                              : _navShown;
-                      if (n.metrics.pixels <= 0 && !_navShown) {
-                        setState(() => _navShown = true);
-                      } else if (show != _navShown) {
-                        setState(() => _navShown = show);
-                      }
+                              : _nav.value;
+                      _nav.value = n.metrics.pixels <= 0 ? true : show;
                       return false;
                     },
-                    child: body,
+                    child: Column(children: [
+                      // الشريط العلوي ينطوي لأعلى مع اختفاء الشريط السفلي
+                      ValueListenableBuilder<bool>(
+                        valueListenable: _nav,
+                        builder: (context, shown, child) => TweenAnimationBuilder<double>(
+                          tween: Tween(end: shown ? 1 : 0),
+                          duration: const Duration(milliseconds: 240),
+                          curve: Curves.easeOutCubic,
+                          child: child,
+                          builder: (context, f, child) => Padding(
+                            padding: EdgeInsets.only(top: MediaQuery.paddingOf(context).top * (1 - f)),
+                            child: ClipRect(
+                              child: Align(
+                                alignment: Alignment.bottomCenter,
+                                heightFactor: f,
+                                child: Opacity(opacity: f.clamp(0.0, 1.0), child: child),
+                              ),
+                            ),
+                          ),
+                        ),
+                        child: SizedBox(height: appBar.preferredSize.height + MediaQuery.paddingOf(context).top, child: appBar),
+                      ),
+                      Expanded(
+                        child: MediaQuery.removePadding(context: context, removeTop: true, child: body),
+                      ),
+                    ]),
                   ),
             bottomNavigationBar: wide
                 ? null
-                : AnimatedSlide(
-                    offset: _navShown ? Offset.zero : const Offset(0, 1.3),
-                    duration: const Duration(milliseconds: 260),
-                    curve: Curves.easeOutCubic,
-                    child: AnimatedOpacity(
-                      opacity: _navShown ? 1 : 0,
-                      duration: const Duration(milliseconds: 200),
-                      child: IgnorePointer(ignoring: !_navShown, child: _CandyNav(index: index, onTap: go, items: dests)),
+                : ValueListenableBuilder<bool>(
+                    valueListenable: _nav,
+                    child: _CandyNav(index: index, onTap: go, items: dests),
+                    builder: (context, shown, child) => AnimatedSlide(
+                      offset: shown ? Offset.zero : const Offset(0, 1.3),
+                      duration: const Duration(milliseconds: 260),
+                      curve: Curves.easeOutCubic,
+                      child: AnimatedOpacity(
+                        opacity: shown ? 1 : 0,
+                        duration: const Duration(milliseconds: 200),
+                        child: IgnorePointer(ignoring: !shown, child: child),
+                      ),
                     ),
                   ),
           ),
@@ -513,7 +541,7 @@ class _TopCapsule extends StatelessWidget {
               const SizedBox(width: 10),
               Expanded(
                 child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisAlignment: MainAxisAlignment.center, children: [
-                  Text(wide ? tr(title) : Brand.nameAr,
+                  Text(wide ? tr(title) : Brand.nameEn,
                       maxLines: 1, overflow: TextOverflow.ellipsis, style: display(wide ? 22 : 20, color: MC.ink, weight: FontWeight.w800, height: 1.15)),
                   Text('${tr(_greet())} · $date',
                       maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 11.5, color: MC.muted, fontWeight: FontWeight.w600)),
@@ -697,7 +725,7 @@ class _SideRailState extends State<_SideRail> with SingleTickerProviderStateMixi
                   child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                     ShaderMask(
                       shaderCallback: (r) => const LinearGradient(colors: [MC.coral, MC.teal]).createShader(r),
-                      child: Text(Brand.nameAr, style: display(40, color: Colors.white, weight: FontWeight.w800, height: 1.1)),
+                      child: Text(Brand.nameEn, style: display(40, color: Colors.white, weight: FontWeight.w800, height: 1.1)),
                     ),
                     Text('MADA · ENGLISH', style: enText(10.5, color: MC.muted, weight: FontWeight.w600).copyWith(letterSpacing: 3)),
                   ]),
