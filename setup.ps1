@@ -133,7 +133,7 @@ if (Test-Path $main) {
   $kt = Join-Path $main "kotlin/com/lisan/lisan"
   New-Item -ItemType Directory -Force -Path $kt | Out-Null
   Copy-Item (Join-Path $PSScriptRoot "native/android/kotlin/*.kt") $kt -Force
-  foreach ($d in @("layout", "xml", "drawable", "values")) {
+  foreach ($d in @("layout", "xml", "drawable", "drawable-nodpi", "raw", "values")) {
     $dst = Join-Path $main "res/$d"
     New-Item -ItemType Directory -Force -Path $dst | Out-Null
     Copy-Item (Join-Path $PSScriptRoot "native/android/res/$d/*") $dst -Force

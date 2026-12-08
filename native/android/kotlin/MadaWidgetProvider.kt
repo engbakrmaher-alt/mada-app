@@ -51,6 +51,20 @@ class MadaWidgetProvider : HomeWidgetProvider() {
             }
         }
 
+        /** صورة الإيموجي المرسومة مسبقًا (أسرع من رسم خط الإيموجي في الشاشة الرئيسية) */
+        private fun emojiRes(context: Context, e: String): Int {
+            val parts = ArrayList<String>()
+            var i = 0
+            while (i < e.length) {
+                val cp = e.codePointAt(i)
+                if (cp != 0xFE0F && cp != 0x200D) parts.add(Integer.toHexString(cp))
+                i += Character.charCount(cp)
+            }
+            val name = "mw_e_" + parts.joinToString("_")
+            val id = context.resources.getIdentifier(name, "drawable", context.packageName)
+            return if (id != 0) id else R.drawable.mw_i_planet
+        }
+
         fun render(context: Context, mgr: AppWidgetManager, id: Int, d: SharedPreferences) {
             val v = RemoteViews(context.packageName, R.layout.mada_widget)
 
@@ -84,15 +98,15 @@ class MadaWidgetProvider : HomeWidgetProvider() {
             v.setTextViewText(R.id.mw_day_v, g1)
             v.setTextViewText(R.id.mw_day_s, g2)
 
-            // لغز اليوم: إجابتان، والضغط يُظهر ✓ أو ✗
+            // لغز اليوم: إجابتان (صورتان)، والضغط يُظهر النتيجة
             val state = d.getString("mw_riddle_state", "") ?: ""
             v.setTextViewText(R.id.mw_riddle_q, when (state) {
-                "ok" -> "✓ Correct!"
-                "no" -> "✗ Not quite"
-                else -> d.getString("mw_riddle_q", "❓ Riddle") ?: "❓ Riddle"
+                "ok" -> "Correct! Well done"
+                "no" -> "Not quite, try tomorrow"
+                else -> d.getString("mw_riddle_q", "Riddle") ?: "Riddle"
             })
-            v.setTextViewText(R.id.mw_opt0, d.getString("mw_opt0", "🍌"))
-            v.setTextViewText(R.id.mw_opt1, d.getString("mw_opt1", "🥕"))
+            v.setImageViewResource(R.id.mw_opt0, emojiRes(context, d.getString("mw_opt0", "🍌") ?: "🍌"))
+            v.setImageViewResource(R.id.mw_opt1, emojiRes(context, d.getString("mw_opt1", "🥕") ?: "🥕"))
 
             // اللمسات
             v.setOnClickPendingIntent(R.id.mw_word, open(context, "word"))

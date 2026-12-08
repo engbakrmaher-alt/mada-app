@@ -1,0 +1,4 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- صور الويدجيت تُطلب بالاسم وقت التشغيل، فلا يحذفها ضغط الموارد -->
+<resources xmlns:tools="http://schemas.android.com/tools"
+    tools:keep="@drawable/mw_e_*,@drawable/mw_i_*" />

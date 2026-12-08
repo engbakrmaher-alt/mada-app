@@ -28,7 +28,7 @@ const _treeEn = ['Seed', 'Sprout', 'Seedling', 'Sapling', 'Tree', 'Blossom tree'
   final parts = r.$1.split(RegExp(r'(?<=\.)\s+'));
   var q = parts.length > 1 ? parts.last : r.$1;
   if (q.length > 26) q = '${q.substring(0, 24)}…';
-  return ('❓ $q', first ? r.$2 : wrong, first ? wrong : r.$2, first ? 0 : 1);
+  return (q, first ? r.$2 : wrong, first ? wrong : r.$2, first ? 0 : 1);
 }
 
 /// جملة سُهيل حسب الوقت

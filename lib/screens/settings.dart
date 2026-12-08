@@ -37,6 +37,8 @@ class _SettingsScreenState extends State<SettingsScreen> {
   final pin = TextEditingController();
   bool _init = false, showKeys = false;
   int sec = 0;
+  int? _open; // المجموعة المفتوحة (على الهاتف)
+  bool _wide = false;
 
   @override
   void didChangeDependencies() {
@@ -115,29 +117,58 @@ class _SettingsScreenState extends State<SettingsScreen> {
   }
 
   // ------------------------------------------------------------ مكوّنات التصميم
-  Widget _group(String title, IconData icon, Gradient g, List<Widget> children) => Container(
-        margin: const EdgeInsets.only(bottom: 16),
-        decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(24), boxShadow: MS.soft),
-        child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-          Padding(
-            padding: const EdgeInsets.fromLTRB(16, 16, 16, 6),
-            child: Row(children: [
-              Container(
-                width: 40,
-                height: 40,
-                decoration: BoxDecoration(gradient: g, borderRadius: BorderRadius.circular(13)),
-                child: Icon(icon, color: Colors.white, size: 21),
-              ),
-              const SizedBox(width: 12),
-              Text(title, style: display(17)),
-            ]),
+  /// مجموعة قابلة للطي: تظهر مطوية بعنوان وملخّص، وتُفتح واحدة فقط في كل مرة
+  Widget _group(int i, String title, String sub, IconData icon, Gradient g, List<Widget> children) {
+    final open = _wide || _open == i;
+    return Container(
+      margin: const EdgeInsets.only(bottom: 10),
+      decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(20), boxShadow: MS.soft),
+      clipBehavior: Clip.antiAlias,
+      child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+        Material(
+          color: Colors.transparent,
+          child: InkWell(
+            onTap: _wide ? null : () => setState(() => _open = open ? null : i),
+            child: Padding(
+              padding: const EdgeInsets.fromLTRB(14, 12, 14, 12),
+              child: Row(children: [
+                Container(
+                  width: 38,
+                  height: 38,
+                  decoration: BoxDecoration(gradient: g, borderRadius: BorderRadius.circular(12)),
+                  child: Icon(icon, color: Colors.white, size: 20),
+                ),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                    Text(title, style: display(15.5)),
+                    if (!open) Text(sub, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(color: MC.muted, fontSize: 12)),
+                  ]),
+                ),
+                if (!_wide)
+                  AnimatedRotation(
+                    turns: open ? 0.5 : 0,
+                    duration: const Duration(milliseconds: 200),
+                    child: const Icon(Icons.expand_more_rounded, color: MC.muted),
+                  ),
+              ]),
+            ),
           ),
-          Padding(
-            padding: const EdgeInsets.fromLTRB(16, 4, 16, 16),
-            child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: children),
-          ),
-        ]),
-      );
+        ),
+        AnimatedSize(
+          duration: const Duration(milliseconds: 220),
+          curve: Curves.easeOutCubic,
+          alignment: Alignment.topCenter,
+          child: open
+              ? Padding(
+                  padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
+                  child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: children),
+                )
+              : const SizedBox(width: double.infinity),
+        ),
+      ]),
+    );
+  }
 
   Widget _label(String t) => Padding(
         padding: const EdgeInsets.only(top: 14, bottom: 8),
@@ -174,9 +205,10 @@ class _SettingsScreenState extends State<SettingsScreen> {
   @override
   Widget build(BuildContext context) {
     final live = AppScope.of(context).profile;
+    _wide = MediaQuery.sizeOf(context).width >= 980;
     final groups = <Widget>[
       // ------------------------------------------------ الملف الشخصي
-      _group('الملف الشخصي', Icons.person_rounded, MG.ocean, [
+      _group(0, 'الملف الشخصي', 'الاسم والصورة والمستوى والهدف', Icons.person_rounded, MG.ocean, [
         Row(children: [
           GestureDetector(
             onTap: () => AccountScreen.pickPhoto(context),
@@ -249,7 +281,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
       ]),
 
       // ------------------------------------------------ التعلّم والصوت
-      _group('التعلّم والصوت', Icons.record_voice_over_rounded, MG.coral, [
+      _group(1, 'الصوت والشرح', 'اللهجة والسرعة وأسلوب الشرح وشخصية سُهيل', Icons.record_voice_over_rounded, MG.coral, [
         _label('اللهجة الإنجليزية في النطق'),
         Choice<String>(
           options: const [('en-US', 'الأمريكية'), ('en-GB', 'البريطانية')],
@@ -299,6 +331,12 @@ class _SettingsScreenState extends State<SettingsScreen> {
           value: p.vocab,
           onChanged: (v) => setState(() => p.vocab = v),
         ),
+        const SizedBox(height: 14),
+        const PersonalizeCard(),
+      ]),
+
+      // ------------------------------------------------ الخطة والتذكير
+      _group(2, 'الخطة والتذكير', 'مدة الجلسة وأيام الراحة والتذكير اليومي', Icons.event_available_rounded, MG.mint, [
         _label('مدة جلستك اليومية'),
         Choice<int>(
           options: const [(5, '٥ دقائق'), (10, '١٠ دقائق'), (20, '٢٠ دقيقة'), (30, '٣٠ دقيقة')],
@@ -359,7 +397,13 @@ class _SettingsScreenState extends State<SettingsScreen> {
       ]),
 
       // ------------------------------------------------ المظهر
-      _group('المظهر', Icons.palette_rounded, MG.plum, [
+      _group(3, 'المظهر واللغة', 'لغة الواجهة وحجم الخط والحركة', Icons.palette_rounded, MG.plum, [
+        _label('لغة الواجهة · Interface language'),
+        Choice<String>(
+          options: const [('ar', 'العربية'), ('en', 'English')],
+          value: st.uiLang,
+          onChanged: (v) => setState(() => st.uiLang = v),
+        ),
         _switch('حركة صور الأقسام', 'الشمس والمظلّة والحبال والكتب… تتحرك في بطاقات الأقسام', st.animArt, (v) => setState(() => st.animArt = v)),
         _switch('تباين عالٍ', 'ألوان أوضح وخط أعرض لراحة القراءة', st.highContrast, (v) => setState(() => st.highContrast = v)),
         _label('حجم الخط'),
@@ -385,50 +429,8 @@ class _SettingsScreenState extends State<SettingsScreen> {
         ),
       ]),
 
-      // ------------------------------------------------ البيانات والجودة
-      _group('البيانات والجودة', Icons.data_saver_on_rounded, MG.mint, [
-        _switch('توفير البيانات', 'نموذج ذكاء اصطناعي أخف وردود أقصر: أسرع وأقل استهلاكًا للإنترنت', st.dataSaver, (v) => setState(() => st.dataSaver = v)),
-        _label('حدّ يومي لطلبات الذكاء الاصطناعي'),
-        Choice<int>(
-          options: const [(0, 'بلا حدّ'), (20, '٢٠ طلبًا'), (50, '٥٠ طلبًا'), (100, '١٠٠ طلب')],
-          value: st.aiDailyLimit,
-          onChanged: (v) => setState(() => st.aiDailyLimit = v),
-        ),
-        Builder(builder: (context) {
-          final s = AppScope.of(context);
-          final m = s.aiMonth;
-          return Padding(
-            padding: const EdgeInsets.only(top: 12),
-            child: Container(
-              padding: const EdgeInsets.all(12),
-              decoration: BoxDecoration(color: MC.bg, borderRadius: BorderRadius.circular(14)),
-              child: Text('اليوم: ${s.aiToday} طلبًا · هذا الشهر: ${m.$1} طلبًا (نحو ${m.$2 >= 1024 ? '${(m.$2 / 1024).toStringAsFixed(1)} ميغابايت' : '${m.$2} كيلوبايت'})',
-                  style: const TextStyle(fontWeight: FontWeight.w600)),
-            ),
-          );
-        }),
-        const Padding(
-          padding: EdgeInsets.only(top: 8),
-          child: Muted('الأفلام والقصص والأصوات محفوظة داخل التطبيق ولا تستهلك إنترنت؛ الاستهلاك كله من طلبات الذكاء الاصطناعي.', size: 12.5),
-        ),
-      ]),
-
-      // ------------------------------------------------ لغة الواجهة
-      _group('اللغة · Language', Icons.language_rounded, MG.ocean, [
-        _label('لغة الواجهة · Interface language'),
-        Choice<String>(
-          options: const [('ar', 'العربية'), ('en', 'English')],
-          value: st.uiLang,
-          onChanged: (v) => setState(() => st.uiLang = v),
-        ),
-        const Padding(
-          padding: EdgeInsets.only(top: 6),
-          child: Muted('بالإنجليزية تنعكس الواجهة من اليسار إلى اليمين وتُترجم الأقسام والقوائم الرئيسة، ويبقى شرح الذكاء الاصطناعي بالعربية الفصحى.', size: 12.5),
-        ),
-      ]),
-
       // ------------------------------------------------ الذكاء الاصطناعي
-      _group('الذكاء الاصطناعي', Icons.auto_awesome_rounded, MG.gold, [
+      _group(4, 'الذكاء الاصطناعي', 'المزوّد والمفتاح وتوفير البيانات', Icons.auto_awesome_rounded, MG.gold, [
         const Muted('يُحفظ المفتاح على جهازك فقط. لا تشاركه مع أحد.'),
         _label('المزوّد'),
         Choice<String>(
@@ -465,24 +467,43 @@ class _SettingsScreenState extends State<SettingsScreen> {
             const Muted('إذا ظهر أن النموذج غير موجود، ضع اسم نموذج حديث من موقع المزوّد.'),
           ],
         ),
+        const Divider(height: 28),
+        _switch('توفير البيانات', 'نموذج ذكاء اصطناعي أخف وردود أقصر: أسرع وأقل استهلاكًا للإنترنت', st.dataSaver, (v) => setState(() => st.dataSaver = v)),
+        _label('حدّ يومي لطلبات الذكاء الاصطناعي'),
+        Choice<int>(
+          options: const [(0, 'بلا حدّ'), (20, '٢٠ طلبًا'), (50, '٥٠ طلبًا'), (100, '١٠٠ طلب')],
+          value: st.aiDailyLimit,
+          onChanged: (v) => setState(() => st.aiDailyLimit = v),
+        ),
+        Builder(builder: (context) {
+          final s = AppScope.of(context);
+          final m = s.aiMonth;
+          return Padding(
+            padding: const EdgeInsets.only(top: 12),
+            child: Container(
+              padding: const EdgeInsets.all(12),
+              decoration: BoxDecoration(color: MC.bg, borderRadius: BorderRadius.circular(14)),
+              child: Text('اليوم: ${s.aiToday} طلبًا · هذا الشهر: ${m.$1} طلبًا (نحو ${m.$2 >= 1024 ? '${(m.$2 / 1024).toStringAsFixed(1)} ميغابايت' : '${m.$2} كيلوبايت'})',
+                  style: const TextStyle(fontWeight: FontWeight.w600)),
+            ),
+          );
+        }),
+        const Padding(
+          padding: EdgeInsets.only(top: 8),
+          child: Muted('الأفلام والقصص والأصوات محفوظة داخل التطبيق ولا تستهلك إنترنت؛ الاستهلاك كله من طلبات الذكاء الاصطناعي.', size: 12.5),
+        ),
       ]),
 
       // ------------------------------------------------ البيانات
-      _group('الحساب والمزامنة', Icons.cloud_sync_rounded, MG.ocean, [
+      _group(5, 'الحساب والمزامنة', 'حسابك والمزامنة ولوحة الإدارة', Icons.cloud_sync_rounded, MG.ocean, [
         const SyncCard(),
         const AdminEntry(),
       ]),
-      _group('تخصيص التعلّم', Icons.tune_rounded, MG.royal, [
-        const PersonalizeCard(),
-      ]),
-      _group('التحديثات', Icons.system_update_rounded, MG.coral, [
+      _group(6, 'البيانات والتحديثات', 'التحديثات والأفلام بلا إنترنت والنسخ الاحتياطي', Icons.storage_rounded, MG.ink, [
         const UpdateCard(),
-      ]),
-      _group('بلا إنترنت', Icons.wifi_off_rounded, MG.plum, [
+        const Divider(height: 28),
         const OfflineCard(),
-      ]),
-
-      _group('البيانات', Icons.storage_rounded, MG.ink, [
+        const Divider(height: 28),
         const Muted('كل بياناتك محفوظة على هذا الجهاز فقط. انسخها احتياطيًا لتنقلها إلى جهاز آخر.'),
         Padding(
           padding: const EdgeInsets.only(top: 6),
@@ -540,14 +561,16 @@ class _SettingsScreenState extends State<SettingsScreen> {
     ];
     final titles = const [
       ('الملف الشخصي', 'الاسم والصورة والمستوى والهدف', Icons.person_rounded),
-      ('التعلّم والصوت', 'الصوت والشرح ومدة الجلسة', Icons.record_voice_over_rounded),
-      ('المظهر', 'حجم الخط', Icons.palette_rounded),
+      ('الصوت والشرح', 'اللهجة والسرعة وأسلوب الشرح', Icons.record_voice_over_rounded),
+      ('الخطة والتذكير', 'مدة الجلسة والتذكير', Icons.event_available_rounded),
+      ('المظهر واللغة', 'لغة الواجهة وحجم الخط', Icons.palette_rounded),
       ('الذكاء الاصطناعي', 'المزوّد والمفتاح', Icons.auto_awesome_rounded),
-      ('البيانات', 'النسخ الاحتياطي والمسح', Icons.storage_rounded),
+      ('الحساب والمزامنة', 'حسابك والمزامنة', Icons.cloud_sync_rounded),
+      ('البيانات والتحديثات', 'النسخ الاحتياطي والتحديثات', Icons.storage_rounded),
     ];
-    final wide = MediaQuery.sizeOf(context).width >= 980;
+    final wide = _wide;
     final footer = [
-      Center(child: Muted('مدى · Mada  — الإصدار $appVersion', size: 12)),
+      Center(child: Muted('Mada — الإصدار $appVersion', size: 12)),
       const SizedBox(height: 14),
       GradientButton(label: 'حفظ الإعدادات', icon: Icons.check_rounded, height: 56, onPressed: save),
     ];
@@ -562,7 +585,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
         const SizedBox(width: 12),
         Expanded(
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            Text(name.text.trim().isEmpty ? 'متعلّم مدى' : name.text.trim(),
+            Text(name.text.trim().isEmpty ? 'متعلّم Mada' : name.text.trim(),
                 style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w800, fontSize: 16)),
             Text(levelAr[p.level] ?? '', style: const TextStyle(color: Colors.white70, fontSize: 12.5)),
           ]),
