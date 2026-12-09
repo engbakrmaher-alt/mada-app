@@ -152,7 +152,7 @@ class _GrammarScreenState extends State<GrammarScreen> {
                 shape: BoxShape.circle,
                 border: Border.all(color: GA.ink, width: 3),
               ),
-              child: const ClipOval(child: SectionArt(Img.grammar)),
+              child: const ClipOval(child: SectionArt(Img.sGrammar)),
             ),
           ]),
         ),

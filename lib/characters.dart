@@ -36,6 +36,24 @@ class Img {
   static const account = 'assets/images/card_account.jpg';
   static const growth = 'assets/images/card_growth.jpg';
   static const leaf = 'assets/images/card_quote_leaf.jpg';
+  // صور الأقسام الجديدة (تتحرك تلقائيًا بحركة كاميرا وبريق)
+  static const sJourney = 'assets/images/sec_journey.jpg';
+  static const sDayPlan = 'assets/images/sec_dayplan.jpg';
+  static const sCerts = 'assets/images/sec_certs.jpg';
+  static const sGrammar = 'assets/images/sec_grammar2.jpg';
+  static const sReading = 'assets/images/sec_reading2.jpg';
+  static const sSounds = 'assets/images/sec_sounds.jpg';
+  static const sPodcast = 'assets/images/sec_podcast.jpg';
+  static const sLabs = 'assets/images/sec_labs.jpg';
+  static const sTheater = 'assets/images/sec_theater.jpg';
+  static const sCall = 'assets/images/sec_call.jpg';
+  static const sHandwrite = 'assets/images/sec_handwrite.jpg';
+  static const sFunPark = 'assets/images/sec_funpark.jpg';
+  static const sCharacters = 'assets/images/sec_characters.jpg';
+  static const sExplorer = 'assets/images/sec_explorer.jpg';
+  static const sProgress = 'assets/images/sec_progress.jpg';
+  static const sInsights = 'assets/images/sec_insights.jpg';
+  static const sKids = 'assets/images/sec_kids.jpg';
 }
 
 double _wave(double secs, double period) => 0.5 - 0.5 * math.cos(2 * math.pi * secs / period);
