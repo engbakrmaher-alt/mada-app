@@ -94,6 +94,8 @@ jobs:
           ./setup.ps1
           ./rename_app.ps1
           dart run flutter_launcher_icons
+      # يحفظ ملفات Gradle بين التشغيلات فيقلّ التنزيل من Maven Central (تجنّبًا لخطأ 429)
+      - uses: gradle/actions/setup-gradle@v4
       - run: flutter test
       # نسخة شاملة (للتوافق مع الإصدارات القديمة) + نسخ صغيرة لكل نوع معالج
       - run: flutter build apk --release
