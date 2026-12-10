@@ -16,7 +16,7 @@ import 'widgets.dart';
 // 🔄 التحديث من GitHub: كل إصدار جديد ترفعه (وسم v*) يُبنى تلقائيًا
 // ويظهر هنا فورًا. غيّر رقم الإصدار هنا وفي pubspec.yaml معًا.
 // =====================================================================
-const appVersion = '0.25.8';
+const appVersion = '0.26.0';
 const updateRepo = 'engbakrmaher-alt/mada-app';
 
 class UpdateInfo {
@@ -138,7 +138,12 @@ class Updater {
   static Future<void> autoCheck(BuildContext context) async {
     if (kIsWeb) return; // نسخة الويب تُحدَّث تلقائيًا مع كل نشر
     final u = await check();
-    if (u != null && context.mounted) await showDialogFor(context, u);
+    if (u == null || !context.mounted) return;
+    // «لاحقًا» تؤجّل النافذة يومًا كاملًا حتى لا تتكرر مع كل فتح
+    final p = await SharedPreferences.getInstance();
+    final snooze = p.getInt('mada_upd_snooze') ?? 0;
+    if (DateTime.now().millisecondsSinceEpoch - snooze < const Duration(hours: 24).inMilliseconds) return;
+    if (context.mounted) await showDialogFor(context, u);
   }
 }
 
@@ -153,8 +158,25 @@ class _UpdateDialogState extends State<_UpdateDialog> {
   double? progress;
   String? error;
 
+  String? _tried; // آخر إصدار حاول المستخدم تثبيته (إن عاد الإصدار نفسه فالتثبيت لم يكتمل)
+
+  @override
+  void initState() {
+    super.initState();
+    SharedPreferences.getInstance().then((p) {
+      if (mounted) setState(() => _tried = p.getString('mada_upd_tried'));
+    });
+  }
+
+  Future<void> _later() async {
+    final p = await SharedPreferences.getInstance();
+    await p.setInt('mada_upd_snooze', DateTime.now().millisecondsSinceEpoch);
+    if (mounted) Navigator.pop(context);
+  }
+
   Future<void> _go() async {
     final u = widget.u;
+    (await SharedPreferences.getInstance()).setString('mada_upd_tried', u.version);
     if (u.asset == null) {
       await launchUrl(Uri.parse(u.page), mode: LaunchMode.externalApplication);
       return;
@@ -201,7 +223,25 @@ class _UpdateDialogState extends State<_UpdateDialog> {
             const SizedBox(height: 14),
             LinearProgressIndicator(value: progress == 0 ? null : progress, minHeight: 8, borderRadius: BorderRadius.circular(9), color: MC.coral),
             const SizedBox(height: 6),
-            Tx('جارٍ التنزيل… ${((progress ?? 0) * 100).round()}٪', style: const TextStyle(color: MC.muted, fontSize: 12)),
+            Tx(
+              (progress ?? 0) >= 0.999
+                  ? 'اكتمل التنزيل. جارٍ التثبيت… سيُغلق التطبيق ويُعاد فتحه تلقائيًا خلال ثوانٍ.'
+                  : 'جارٍ التنزيل… ${((progress ?? 0) * 100).round()}٪',
+              style: const TextStyle(color: MC.muted, fontSize: 12),
+            ),
+          ],
+          if (_tried == u.version && progress == null) ...[
+            const SizedBox(height: 10),
+            Container(
+              padding: const EdgeInsets.all(10),
+              decoration: BoxDecoration(color: MC.goldSoft, borderRadius: BorderRadius.circular(12)),
+              child: Tx(
+                updatePlatform == 'android'
+                    ? 'يبدو أن التثبيت السابق لم يكتمل. بعد التنزيل اضغط «تثبيت» في شاشة الهاتف، وإن طلب الهاتف إذنًا فاسمح لـ Mada بتثبيت التطبيقات ثم ارجع واضغط «حدّث الآن» مرة أخرى.'
+                    : 'يبدو أن التثبيت السابق لم يكتمل. اضغط «حدّث الآن» وانتظر بضع ثوانٍ حتى يُعاد فتح التطبيق وحده.',
+                style: const TextStyle(fontSize: 12.5, height: 1.5),
+              ),
+            ),
           ],
           if (error != null) ...[
             const SizedBox(height: 10),
@@ -210,7 +250,7 @@ class _UpdateDialogState extends State<_UpdateDialog> {
         ]),
       ),
       actions: [
-        TextButton(onPressed: progress != null ? null : () => Navigator.pop(context), child: const Tx('لاحقًا')),
+        TextButton(onPressed: progress != null ? null : _later, child: const Tx('لاحقًا')),
         FilledButton.icon(
           onPressed: progress != null ? null : _go,
           icon: const Icon(Icons.download_rounded),

@@ -40,14 +40,26 @@ Future<String?> installUpdate(String url, void Function(double) onProgress) asyn
       final appDir = File(Platform.resolvedExecutable).parent.path;
       final exe = '$appDir\\Mada.exe';
       final bat = File('${zip.parent.path}\\mada_update.bat');
-      // ينتظر إغلاق التطبيق، ثم يفكّ الملفات الجديدة فوق القديمة، ثم يعيد تشغيله
+      final vbs = File('${zip.parent.path}\\mada_update.vbs');
+      // سكربت مخفي تمامًا (بلا نوافذ سوداء): يتأكد من إغلاق التطبيق، يفكّ الملفات الجديدة فوق القديمة، ثم يعيد تشغيله
       await bat.writeAsString('@echo off\r\n'
-          ':wait\r\n'
-          'tasklist /FI "PID eq $pid" 2>nul | find "$pid" >nul && (timeout /t 1 /nobreak >nul & goto wait)\r\n'
-          'powershell -NoProfile -ExecutionPolicy Bypass -Command "Expand-Archive -Force -LiteralPath \'${zip.path}\' -DestinationPath \'$appDir\'"\r\n'
+          'timeout /t 1 /nobreak >nul\r\n'
+          'taskkill /F /PID $pid >nul 2>&1\r\n'
+          'timeout /t 1 /nobreak >nul\r\n'
+          'powershell -NoProfile -WindowStyle Hidden -ExecutionPolicy Bypass -Command "Expand-Archive -Force -LiteralPath \'${zip.path}\' -DestinationPath \'$appDir\'"\r\n'
           'if exist "$exe" (start "" "$exe") else (start "" "${Platform.resolvedExecutable}")\r\n'
+          'del "${vbs.path}" >nul 2>&1\r\n'
           'del "%~f0"\r\n');
-      await Process.start('cmd', ['/c', bat.path], mode: ProcessStartMode.detached, runInShell: false);
+      // wscript يشغّل الملف بنافذة مخفية (0)
+      await vbs.writeAsString('CreateObject("WScript.Shell").Run "cmd /c ""${bat.path}""", 0, False\r\n');
+      try {
+        await Process.start('wscript', [vbs.path], mode: ProcessStartMode.detached);
+      } catch (_) {
+        await Process.start('cmd', ['/c', bat.path], mode: ProcessStartMode.detached); // احتياطي
+      }
+      // نُغلق التطبيق فورًا: exit() قد يعلّق النافذة سوداء على ويندوز
+      await Future.delayed(const Duration(milliseconds: 1200));
+      Process.killPid(pid, ProcessSignal.sigkill);
       exit(0);
     }
     if (Platform.isAndroid) {

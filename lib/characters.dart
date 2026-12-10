@@ -54,6 +54,12 @@ class Img {
   static const sProgress = 'assets/images/sec_progress.jpg';
   static const sInsights = 'assets/images/sec_insights.jpg';
   static const sKids = 'assets/images/sec_kids.jpg';
+  static const sIeltsPlan = 'assets/images/sec_ieltsplan.jpg';
+  static const sCareers = 'assets/images/sec_careers.jpg';
+  static const sIntegrated = 'assets/images/sec_integrated.jpg'; // designed by Freepik
+  static const sCommunity = 'assets/images/sec_community.jpg';
+  static const sCalendar = 'assets/images/sec_calendar.jpg';
+  static const sExamSim = 'assets/images/sec_examsim.jpg';
 }
 
 double _wave(double secs, double period) => 0.5 - 0.5 * math.cos(2 * math.pi * secs / period);

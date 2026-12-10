@@ -157,6 +157,8 @@ class _HomeShellState extends State<HomeShell> with WidgetsBindingObserver {
   void initState() {
     super.initState();
     WidgetsBinding.instance.addObserver(this);
+    // حدّ أقصى أصغر لذاكرة الصور (الافتراضي ١٠٠ ميجابايت)
+    PaintingBinding.instance.imageCache.maximumSizeBytes = 48 << 20;
     // تحميل صور الأقسام مسبقًا حتى تفتح الصفحات فورًا
     // فحص التحديثات و«الجديد في مدى» بعد ثوانٍ من الفتح، حتى لا يبطئ التشغيل
     Future.delayed(const Duration(seconds: 4), () async {
@@ -238,6 +240,13 @@ class _HomeShellState extends State<HomeShell> with WidgetsBindingObserver {
   @override
   void didChangeAppLifecycleState(AppLifecycleState st) {
     _visible = st == AppLifecycleState.resumed;
+    if (st == AppLifecycleState.paused) {
+      // نُفرغ ذاكرة الصور فور الخروج: التطبيق يترك الذاكرة للشاشة الرئيسية
+      // فلا يضطر النظام لإعادة بنائها (وهو سبب اختفاء الويدجيت لحظات)
+      PaintingBinding.instance.imageCache
+        ..clear()
+        ..clearLiveImages();
+    }
     if (mounted && st == AppLifecycleState.paused) pushMadaWidget(AppScope.read(context), delay: const Duration(milliseconds: 2500));
     if (st == AppLifecycleState.resumed) cancelPendingWidget();
     // عند العودة إلى التطبيق أو الخروج منه: نزامن

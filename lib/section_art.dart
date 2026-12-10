@@ -279,7 +279,8 @@ class _SectionArtState extends State<SectionArt> with SingleTickerProviderStateM
     final on = spec != null && AppScope.of(context).settings.animArt && !MediaQuery.of(context).disableAnimations;
     if (!on) {
       final anim = AppScope.of(context).settings.animArt && !MediaQuery.of(context).disableAnimations;
-      final img = Image.asset(widget.image, fit: widget.fit, alignment: widget.alignment, filterQuality: FilterQuality.medium);
+      // فك الصورة بمقاس البطاقة لا بمقاسها الأصلي: ذاكرة أقل بكثير وفتح أسرع
+      final img = Image.asset(widget.image, fit: widget.fit, alignment: widget.alignment, filterQuality: FilterQuality.medium, cacheWidth: 720);
       if (!anim) {
         _c?.stop();
         return img;
