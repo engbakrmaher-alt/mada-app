@@ -46,12 +46,16 @@ Future<String?> installUpdate(String url, void Function(double) onProgress) asyn
           'timeout /t 1 /nobreak >nul\r\n'
           'taskkill /F /PID $pid >nul 2>&1\r\n'
           'timeout /t 1 /nobreak >nul\r\n'
-          'powershell -NoProfile -WindowStyle Hidden -ExecutionPolicy Bypass -Command "Expand-Archive -Force -LiteralPath \'${zip.path}\' -DestinationPath \'$appDir\'"\r\n'
+          // tar المدمج في ويندوز أسرع بكثير من Expand-Archive؛ والأخير احتياطي
+          'tar -xf "${zip.path}" -C "$appDir" >nul 2>&1 || powershell -NoProfile -WindowStyle Hidden -ExecutionPolicy Bypass -Command "Expand-Archive -Force -LiteralPath \'${zip.path}\' -DestinationPath \'$appDir\'"\r\n'
           'if exist "$exe" (start "" "$exe") else (start "" "${Platform.resolvedExecutable}")\r\n'
           'del "${vbs.path}" >nul 2>&1\r\n'
           'del "%~f0"\r\n');
       // wscript يشغّل الملف بنافذة مخفية (0)
-      await vbs.writeAsString('CreateObject("WScript.Shell").Run "cmd /c ""${bat.path}""", 0, False\r\n');
+      // رسالة صغيرة تختفي وحدها بعد ٦ ثوانٍ حتى لا يفتح المستخدم التطبيق بنفسه أثناء التثبيت
+      await vbs.writeAsString('Set s = CreateObject("WScript.Shell")\r\n'
+          's.Run "cmd /c ""${bat.path}""", 0, False\r\n'
+          's.Popup "Mada is updating... Please wait, it will reopen by itself in a few seconds. Do not open it manually.", 6, "Mada", 64\r\n');
       try {
         await Process.start('wscript', [vbs.path], mode: ProcessStartMode.detached);
       } catch (_) {
@@ -74,11 +78,26 @@ Future<String?> installUpdate(String url, void Function(double) onProgress) asyn
   }
 }
 
+RandomAccessFile? _instanceLock;
+
+/// ويندوز: نسخة واحدة فقط من التطبيق. إن كانت هناك نسخة مفتوحة بالفعل (أو قيد الفتح بعد التحديث) تُغلق الجديدة
+void _singleInstance() {
+  try {
+    final f = File('${Directory.systemTemp.path}\\mada_instance.lock');
+    final raf = f.openSync(mode: FileMode.write);
+    raf.lockSync(FileLock.exclusive); // غير حاجز: يرمي خطأ إن كانت نسخة أخرى تحمل القفل
+    _instanceLock = raf;
+  } on FileSystemException {
+    exit(0);
+  } catch (_) {}
+}
+
 /// ويندوز: الانتقال من lisan.exe إلى Mada.exe.
 /// إن شُغّل التطبيق باسمه القديم وكان Mada.exe بجواره، نفتح الجديد ونغلق القديم؛
 /// وإن شُغّل باسمه الجديد نحذف النسخة القديمة بعد قليل.
 Future<void> windowsExeMigration() async {
   if (!Platform.isWindows) return;
+  _singleInstance();
   try {
     final me = File(Platform.resolvedExecutable);
     final dir = me.parent.path;
