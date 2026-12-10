@@ -8,6 +8,12 @@ import android.content.Intent
 import android.content.SharedPreferences
 import android.net.Uri
 import android.os.SystemClock
+import android.graphics.Typeface
+import android.text.SpannableStringBuilder
+import android.text.Spanned
+import android.text.style.AbsoluteSizeSpan
+import android.text.style.ForegroundColorSpan
+import android.text.style.StyleSpan
 import android.widget.RemoteViews
 import es.antonborri.home_widget.HomeWidgetLaunchIntent
 import es.antonborri.home_widget.HomeWidgetPlugin
@@ -101,6 +107,19 @@ class MadaWidgetProvider : HomeWidgetProvider() {
             st.edit().putStringSet("ids", ids).apply()
         }
 
+        /** نص بسطرين منسّقين داخل عنصر واحد (بدل ٣ عناصر) */
+        private fun tile(value: String?, sub: String?, c1: Int, c2: Int): CharSequence {
+            val a = value ?: ""
+            val b = sub ?: ""
+            val s = SpannableStringBuilder(a).append('\n').append(b)
+            s.setSpan(StyleSpan(Typeface.BOLD), 0, a.length, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
+            s.setSpan(AbsoluteSizeSpan(13, true), 0, a.length, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
+            s.setSpan(ForegroundColorSpan(c1), 0, a.length, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
+            s.setSpan(AbsoluteSizeSpan(10, true), a.length + 1, s.length, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
+            s.setSpan(ForegroundColorSpan(c2), a.length + 1, s.length, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
+            return s
+        }
+
         fun render(context: Context, mgr: AppWidgetManager, id: Int, d: SharedPreferences) {
             val v = RemoteViews(context.packageName, R.layout.mada_widget)
 
@@ -119,20 +138,16 @@ class MadaWidgetProvider : HomeWidgetProvider() {
             v.setTextViewText(R.id.mw_w, word)
             v.setTextViewText(R.id.mw_ex, ex)
 
-            v.setTextViewText(R.id.mw_streak_v, d.getString("mw_streak_v", "0 days"))
-            v.setTextViewText(R.id.mw_streak_s, d.getString("mw_streak_s", "Your streak"))
-            v.setTextViewText(R.id.mw_journey_v, d.getString("mw_journey_v", "0%"))
-            v.setTextViewText(R.id.mw_journey_s, d.getString("mw_journey_s", "My journey"))
-            v.setTextViewText(R.id.mw_tree_v, d.getString("mw_tree_v", "Seed"))
-            v.setTextViewText(R.id.mw_tree_s, d.getString("mw_tree_s", "Your tree"))
-            v.setTextViewText(R.id.mw_league_v, d.getString("mw_league_v", "League"))
-            v.setTextViewText(R.id.mw_league_s, d.getString("mw_league_s", "This week"))
-            v.setTextViewText(R.id.mw_suhail_t, d.getString("mw_suhail", "Ready for a new word?"))
+            // كل خانة صغيرة عنصر نصي واحد بسطرين: القيمة (عريض) والوصف (أصغر)
+            v.setTextViewText(R.id.mw_t_streak, tile(d.getString("mw_streak_v", "0 days"), d.getString("mw_streak_s", "Streak"), 0xFF7A2A10.toInt(), 0xFFA3401A.toInt()))
+            v.setTextViewText(R.id.mw_t_journey, tile(d.getString("mw_journey_v", "0%"), d.getString("mw_journey_s", "My journey"), 0xFF064A3A.toInt(), 0xFF0B6B52.toInt()))
+            v.setTextViewText(R.id.mw_t_tree, tile(d.getString("mw_tree_v", "Seed"), d.getString("mw_tree_s", "Your tree"), 0xFFFFFFFF.toInt(), 0xFFC7F0D2.toInt()))
+            v.setTextViewText(R.id.mw_t_league, tile(d.getString("mw_league_v", "League"), d.getString("mw_league_s", "This week"), 0xFF0C447C.toInt(), 0xFF185FA5.toInt()))
+            v.setTextViewText(R.id.mw_suhail, d.getString("mw_suhail", "Ready for a new word?"))
 
             // التحية تُحسب الآن حسب ساعة الهاتف
             val (g1, g2) = greeting()
-            v.setTextViewText(R.id.mw_day_v, g1)
-            v.setTextViewText(R.id.mw_day_s, g2)
+            v.setTextViewText(R.id.mw_t_day, tile(g1, g2, 0xFFFFFFFF.toInt(), 0xFFFFFFFF.toInt()))
 
             // لغز اليوم: إجابتان (صورتان)، والضغط يُظهر النتيجة
             val state = d.getString("mw_riddle_state", "") ?: ""
