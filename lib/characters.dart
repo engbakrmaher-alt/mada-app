@@ -60,6 +60,11 @@ class Img {
   static const sCommunity = 'assets/images/sec_community.jpg';
   static const sCalendar = 'assets/images/sec_calendar.jpg';
   static const sExamSim = 'assets/images/sec_examsim.jpg';
+  static const sWorld3d = 'assets/images/sec_world3d.jpg';
+  static const sWorld = 'assets/images/sec_world.jpg';
+  static const sLens = 'assets/images/sec_lens.jpg';
+  static const sEvents = 'assets/images/sec_events.jpg';
+  static const sNotes = 'assets/images/sec_notes.jpg';
 }
 
 double _wave(double secs, double period) => 0.5 - 0.5 * math.cos(2 * math.pi * secs / period);

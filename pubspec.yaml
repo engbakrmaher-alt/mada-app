@@ -1,7 +1,7 @@
 name: lisan
 description: "Mada - learn English with AI, explained in Arabic."
 publish_to: 'none'
-version: 0.26.0+42
+version: 0.26.1+43
 
 environment:
   sdk: ^3.5.0
