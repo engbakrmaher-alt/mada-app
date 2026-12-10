@@ -65,6 +65,7 @@ class Img {
   static const sLens = 'assets/images/sec_lens.jpg';
   static const sEvents = 'assets/images/sec_events.jpg';
   static const sNotes = 'assets/images/sec_notes.jpg';
+  static const sGames = 'assets/images/sec_games.jpg';
 }
 
 double _wave(double secs, double period) => 0.5 - 0.5 * math.cos(2 * math.pi * secs / period);

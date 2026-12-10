@@ -99,7 +99,7 @@ List<(String, List<Section>)> learnParts(BuildContext context) {
     ('٥ · العب واستكشف', [
       _s(context, Img.sWorld3d, 'عوالم ثلاثية الأبعاد', Icons.view_in_ar_rounded, MC.violet, const Worlds3DHub()),
       _s(context, Img.sFunPark, 'مدينة الألعاب', Icons.toys_rounded, MC.coral, const FunPark()),
-      _s(context, Img.growth, 'الألعاب', Icons.sports_esports_rounded, const Color(0xFFFF6A1A), const GamesScreen()),
+      _s(context, Img.sGames, 'الألعاب', Icons.sports_esports_rounded, const Color(0xFFFF6A1A), const GamesScreen()),
       _s(context, Img.sWorld, 'عوالم مدى', Icons.public_rounded, const Color(0xFF2E9BEA), const WorldHub()),
       _s(context, Img.sLens, 'عدسة مدى', Icons.center_focus_strong_rounded, const Color(0xFF14A3B8), const LensHub()),
       _s(context, Img.sCharacters, 'شخصيات مدى', Icons.diversity_3_rounded, MC.coral, const CharactersHub()),
